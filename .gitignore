@@ -1,0 +1,13 @@
+# Images and Markdown documents ARE tracked in this repository.
+
+# Local/generated packages and backups
+*.zip
+*.sha256
+*.SHA256
+.DS_Store
+Thumbs.db
+dist/
+node_modules/
+
+# Machine-specific Claude notes
+CLAUDE.local.md
