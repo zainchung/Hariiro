@@ -1,4 +1,4 @@
-Hariiro — version 1.0.2 (2026-12-02)
+Hariiro — version 1.0.3 (2026-12-10)
 
 A transparent "glass" skin for foobar2000.
 简体中文说明：Hariiro-README.zh-CN.txt　日本語の説明：Hariiro-README.ja.txt
@@ -10,7 +10,7 @@ Requirements
 - foobar2000 v2, 64-bit (tested with 2.26.3), standard or portable install:
   https://www.foobar2000.org/ (not included: its licence allows sharing only the
   unmodified installer)
-- Panels UI (reborn) 1.27.1 and JS Panel (foo_js_panel) 1.9.2: included in
+- Panels UI (reborn) 1.29.0 and JS Panel (foo_js_panel) 1.16.1: included in
   components\ (MIT, see THIRD-PARTY-NOTICES.txt); the installer adds them
 - Optional: ESLyric (x64) for downloading lyrics and the desktop lyrics overlay
 
@@ -67,14 +67,16 @@ Top bar
   Wallpaper, Interface colours, and last Hariiro on GitHub (releases), which opens
   the project's public releases page in your browser. Then the mini player button
   (see below), minimise, maximise and the power button (closes foobar2000).
-- Move the window by dragging any empty spot: the title bar, the gaps between the
-  cards, the footer around the controls. A double-click there maximises / restores.
-  Lists, lyrics, search, buttons and the covers keep their own clicks.
+- Move the window by dragging its edges: the empty part of the title bar and the
+  narrow margins on the left, right and bottom. A double-click on the title bar
+  maximises / restores. While the window border is dragged to resize it, only a background
+  in the accent colour and a short notice are drawn; the layout comes back when the mouse button is released.
 Mini player
 - The mini player button (right of ☰) shrinks the window to a small player at the top right of the
   screen: cover, title, artist, playback order, previous, play / pause, next,
   output device and the seek bar. Drag it anywhere on the card except the buttons
-  and the seek bar; the heart adds the track to Favorites. The button at the top
+  and the seek bar; the heart adds the track to Favorites, the share button under it
+  works as in the full window. The button at the top
   right (or a double-click on the card) goes
   back to the full window at its old size. It follows the light / dark interface.
 Sidebar (left)
@@ -101,8 +103,12 @@ Right side
   (or click a line) to jump there; the wheel scrolls unsynchronised lyrics.
   Right-click: move the lyrics 0.5 s earlier or later for this track, reset the
   offset, reload, open the lyric file's folder, choose where lyrics are read from
-  (tags, ESLyric's folder, the track's folder, a folder of your choice) and the
-  ESLyric commands.
+  and the ESLyric commands (including "Open settings", which opens foobar2000's
+  Preferences at the page shown last). By default the panel follows ESLyric's
+  settings: its lyric sources in their order (unticked ones skipped), its tag
+  names, its save location and file name; the track's folder is searched as well.
+  Tags, ESLyric's folder, the track's folder or a folder of your choice can be
+  picked instead.
 - QUEUE (bottom right) shows the playback Queue in place of the lyrics. Drag a row
   onto another to reorder it, onto the bin to remove it; the button at the top
   right of the Queue clears it; right-click for Move up / Move down / Remove from
@@ -125,6 +131,19 @@ Features
 - GLASS list: a transparent playlist grouped by album, with cover art, reflections
   and a heart per track.
 - Mini player: a small window with cover, track, controls and seek bar (button right of ☰).
+- Share (the button under the heart on the now-playing card): a picture of the
+  playing track - cover, title, artist, album - copied to the clipboard, ready to
+  paste into a chat (also saved as profile\hariiro-share.png). "Share picture with a
+  streaming link" adds a link to the track from NetEase Cloud Music, QQ Music, Apple
+  Music or YouTube Music. Under "Streaming link from", tick the services to use and
+  put them in order ("Move up", "Default order"): the first ticked one that has the
+  track gives the link. Only then are the title and artist sent, to the ticked
+  services; no link is added when none matches. Spotify and Amazon Music can be
+  ticked too: they give a link to their search results for the track (nothing is
+  sent until it is opened), so below the others they are a fallback.
+  With a link, the clipboard holds the picture and the text "title - artist" plus
+  the link: a chat pastes the picture, a text field the text. "Copy the last link"
+  copies the link alone.
 - Sidebar: Artists (grouped from the Music Library) or Playlists with Music
   Library, Favorites and Search Result pinned on top. Create, rename, duplicate
   and remove playlists, import a folder, select several playlists at once.
@@ -161,8 +180,16 @@ Features
 - Installer with Panels UI (reborn) and JS Panel included.
 
 Known limits
+- Streaming links: NetEase Cloud Music and QQ Music have no public search API;
+  the skin uses the search their web pages use, which they may change or block.
+  The same holds for YouTube Music. Apple Music uses Apple's public iTunes Search
+  API. Spotify and Amazon Music need a sign-in to search, so they only get a
+  search-results link.
 - ESLyric's own panel cannot be embedded; the skin shows lyrics ESLyric has
-  saved (or lyrics in tags). Online search stays in ESLyric.
+  saved (or lyrics in tags). Online search stays in ESLyric. Lyrics chosen in
+  ESLyric's search window appear once ESLyric saves them (set ESLyric to save
+  lyrics automatically); the skin reads ESLyric's save location and file name,
+  and when several files fit a track, the newest is shown.
 - The light interface needs a colour folder with a light\ subfolder (all bundled
   colours have one; tools/make_light_controls.py makes it). Without it the
   controls keep their normal images.

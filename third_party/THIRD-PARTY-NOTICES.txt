@@ -5,11 +5,11 @@ fresh foobar2000 in one step. They are unmodified binaries (64-bit) of the versi
 under its own MIT License (components\<name>\LICENSE.txt). The installer copies a component
 only when foobar2000 does not have it yet; an installed copy is never replaced.
 
-Panels UI (reborn) — foo_ui_panels 1.27.1
+Panels UI (reborn) — foo_ui_panels 1.29.0
   Copyright (c) 2026 Santiago Rodriguez — MIT License
   https://github.com/santiagorod92/foo_ui_panels
 
-JS Panel — foo_js_panel 1.9.2
+JS Panel — foo_js_panel 1.16.1
   Copyright (c) 2026 Santiago Rodriguez — MIT License
   https://github.com/santiagorod92/foo_js_panel
 

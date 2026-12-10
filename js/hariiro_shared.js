@@ -34,7 +34,9 @@ var HariiroShared=(function(){
   // Round 29: '1' once the menubar = 0 default was applied to the window (first load only).
   menubarApplied:'hariiro.menubar.applied',
   favoriteCurrent:'hariiro.favorite.current',
-  wallpaper:'hariiro.wallpaper' // Round 19; also background.image_pvar in the ini
+  shareLinkSource:'hariiro.share.link', // Round 34: ticked sources in priority order, 'netease,qq,-apple,...' ('-' = off); '' = default (older 'auto' / one source still read)
+  wallpaper:'hariiro.wallpaper', // Round 19; also background.image_pvar in the ini
+  resizing:'hariiro.resizing' // Round 31: '1' while the window border is dragged (main.txt hides the layout)
  });
  // Playlists created and owned by the skin. Users never drop into these.
  const LIST=Object.freeze({

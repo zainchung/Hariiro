@@ -119,11 +119,13 @@ function parseLrc(src) {
     if (plain.length) return { kind: 'plain', lines: plain.slice(0, 3000) };
     return { kind: 'empty', lines: [] };
 }
-function embeddedLyrics(handle) {
+// names: tag names to read (Round 34: ESLyric's Tags source settings), or the skin's broad list.
+function embeddedLyrics(handle, names) {
     try {
         const info = handle.GetFileInfo();
         // The names are deliberately broad: various Japanese LRC/tagging tools use different fields.
-        const wanted = ['SYNCED LYRICS', 'LYRICS', 'UNSYNCED LYRICS', 'SYNCEDLYRICS', 'UNSYNCEDLYRICS', 'LRC'];
+        const wanted = names && names.length ? names.map(n => norm(n).toUpperCase().replace(/_/g, ' ').trim()) :
+            ['SYNCED LYRICS', 'LYRICS', 'UNSYNCED LYRICS', 'SYNCEDLYRICS', 'UNSYNCEDLYRICS', 'LRC'];
         const found = [];
         for (let i = 0; i < info.MetaCount; i++) {
             const key = norm(info.MetaName(i)).toUpperCase().replace(/_/g, ' ').trim();
@@ -157,14 +159,15 @@ function sidecars(trackPath) {
     return [...new Set(out)];
 }
 const EXTRA_FOLDERS_KEY='Hariiro.Lyrics.ExtraFolders.v1';
-const SAVE_LOCATION_KEY='Hariiro.Lyrics.SaveLocation.v1';
+// Round 34: "Follow ESLyric settings" ('eslyric') is the default and has a new key, so every panel
+// starts with it; the four older modes stay selectable ('Hariiro.Lyrics.SaveLocation.v1' is no
+// longer read).
+const READ_MODE_KEY='Hariiro.Lyrics.ReadMode.v2';
 const SAVE_LOCATIONS=['tags','config','track','browse'];
+const READ_MODES=['eslyric',...SAVE_LOCATIONS];
 function lyricLocationMode(){
-    const stored=norm(window.GetProperty(SAVE_LOCATION_KEY,'')).toLowerCase();
-    if(SAVE_LOCATIONS.includes(stored))return stored;
-    // Preserve the custom directories used by previously installed skins.
-    const prior=norm(window.GetProperty(EXTRA_FOLDERS_KEY,'')).trim();
-    return prior?'browse':'track';
+    const stored=norm(window.GetProperty(READ_MODE_KEY,'')).toLowerCase();
+    return READ_MODES.includes(stored)?stored:'eslyric';
 }
 function cleanLyricFilename(s) {
     return norm(s).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')
@@ -180,7 +183,7 @@ function savedLyricFolders(handle){
         const root=norm(fb.ProfilePath).replace(/[\\/]+$/,'');
         return /^(?:[A-Za-z]:[\\/]|\\\\)/.test(root)?[root+'\\lyrics']:[];
     }
-    if(mode==='track'){
+    if(mode==='track'||mode==='eslyric'){
         const path=localTrackPath(handle);
         const i=Math.max(path.lastIndexOf('\\'),path.lastIndexOf('/'));
         return i>=0?[path.slice(0,i)]:[];
@@ -189,7 +192,7 @@ function savedLyricFolders(handle){
     return [...new Set(configured.split(/[;\r\n]+/).map(v=>v.trim())
         .filter(v=>/^(?:[A-Za-z]:[\\/]|\\\\)/.test(v)))].slice(0,8);
 }
-function extraLyricSidecars(handle) {
+function extraLyricSidecars(handle, folders) {
     if(!handle)return [];
     const title=cleanLyricFilename(TF_WEB_TITLE.EvalWithMetadb(handle));
     const artist=cleanLyricFilename(TF_WEB_ARTIST.EvalWithMetadb(handle));
@@ -202,31 +205,110 @@ function extraLyricSidecars(handle) {
     // common %title%, %artist% - %title%, audio stem, numbered and nested schemes.
     const names=HariiroLyricTools.fileNames({artist,albumArtist,album,title,track,stem});
     const files=[];
-    for(const dir of savedLyricFolders(handle)){
+    for(const dir of folders||savedLyricFolders(handle)){
         const root=dir.replace(/[\\/]+$/,'')+'\\';
         for(const name of names)files.push(root+name+'.lrc',root+name+'.txt');
     }
     return [...new Set(files)].slice(0,200);
 }
-function readLyrics(handle) {
-    if (!handle) return { kind: 'empty', lines: [], source: '', message: HariiroI18n.t('lyricsNoPlaying') };
-    const path = norm(handle.Path);
-    // Follow the same four location modes shown by ESLyric, not a mixture
-    // of every folder. Tags means audio metadata, not a disk directory.
-    const mode=lyricLocationMode();
-    if(mode==='tags')return embeddedLyrics(handle) ||
-        {kind:'empty',lines:[],source:'',message:HariiroI18n.t('lyricsNoTags')};
-    const candidates=mode==='track'?
-        [...sidecars(path),...extraLyricSidecars(handle)]:
-        extraLyricSidecars(handle);
-    for (const candidate of candidates) {
+// Modified time in ms, 0 if unknown. foo_js_panel 1.16.1 has no utils.GetLastModified in a skin
+// panel but emulates Scripting.FileSystemObject (checked in foobar2000, Round 34).
+let fsoForTimes=null;
+function fileTime(path){
+    try{if(typeof utils.GetLastModified==='function')return (Number(utils.GetLastModified(path))||0)*1000;}catch(e){}
+    try{
+        if(!fsoForTimes)fsoForTimes=new ActiveXObject('Scripting.FileSystemObject');
+        return Number(new Date(fsoForTimes.GetFile(path).DateLastModified))||0;
+    }catch(e){return 0;}
+}
+// Existing files, newest first; the given order breaks ties and is kept when times are unknown.
+function newestFirst(candidates){
+    const found=[];
+    candidates.forEach((path,i)=>{
+        try{
+            if(!utils.IsFile(path))return;
+            found.push({path,i,time:fileTime(path)});
+        }catch(e){console.log('Hariiro lyrics: cannot check sidecar: '+String(e));}
+    });
+    return found.sort((a,b)=>b.time-a.time||a.i-b.i).map(f=>f.path);
+}
+// Round 34: the file ESLyric itself writes, from its "Location" and "Filename" save settings
+// (title formats; %fb2k_profile_path% is ESLyric's own). Read again only when the file changes.
+let eslyricCache={time:-1,settings:null};
+function readESLyricSettings(){
+    try{
+        const path=norm(fb.ProfilePath).replace(/[\\/]+$/,'')+'\\configuration\\foo_uie_eslyric.dll.cfg';
+        if(!utils.IsFile(path))return null;
+        const time=fileTime(path);
+        if(time&&time===eslyricCache.time)return eslyricCache.settings;
+        const settings=HariiroLyricTools.eslyricSettings(utils.ReadTextFile(path));
+        eslyricCache={time,settings};
+        return settings;
+    }catch(e){console.log('Hariiro lyrics: ESLyric settings '+String(e));return null;}
+}
+const PROFILE_MARK='\ue000';
+function eslyricSavedFiles(handle){
+    const settings=handle&&readESLyricSettings();
+    if(!settings)return [];
+    try{
+        const dir=norm(fb.TitleFormat(settings.location.replace(/%fb2k_profile_path%/gi,PROFILE_MARK)).EvalWithMetadb(handle))
+            .split(PROFILE_MARK).join(norm(fb.ProfilePath)).trim().replace(/[\\/]+$/,'');
+        if(!/^(?:[A-Za-z]:[\\/]|\\\\)/.test(dir))return [];
+        const name=norm(fb.TitleFormat(settings.filename).EvalWithMetadb(handle))
+            .split('\\').map(cleanLyricFilename).filter(Boolean).join('\\');
+        if(!name)return [];
+        return [dir+'\\'+name+'.lrc',dir+'\\'+name+'.txt'];
+    }catch(e){console.log('Hariiro lyrics: ESLyric file name '+String(e));return [];}
+}
+// Round 34: "Follow ESLyric settings" — ESLyric's local sources in its order, unticked ones skipped:
+// Tags with its tag names, Local File = its save location / file name and the track folder (newest
+// file first). Lyric associations (storage unknown) and online scripts are left to ESLyric.
+function savedFile(candidates){
+    for (const candidate of newestFirst(candidates)) {
         try {
-            if (!utils.IsFile(candidate)) continue;
             const parsed = parseLrc(utils.ReadTextFile(candidate));
             if (parsed.kind !== 'empty') return { ...parsed,
                 source: candidate.toLowerCase().endsWith('.txt')?'Saved lyrics · TXT':'Saved lyrics · LRC', filePath: candidate };
         } catch (e) { console.log('Hariiro lyrics: cannot read sidecar: ' + String(e)); }
     }
+    return null;
+}
+function followESLyric(handle,settings){
+    const S=HariiroLyricTools.ESLYRIC_SOURCES;
+    const sources=settings.sources||[S.ASSOCIATIONS,S.TAGS,S.LOCAL_FILE].map(id=>({id,on:true}));
+    for(const source of sources){
+        if(!source.on)continue;
+        let found=null;
+        if(source.id===S.TAGS)found=embeddedLyrics(handle,settings.tags);
+        else if(source.id===S.LOCAL_FILE){
+            const path=norm(handle.Path);
+            found=savedFile([...new Set([...eslyricSavedFiles(handle),...sidecars(path),...extraLyricSidecars(handle,savedLyricFolders(handle))])]);
+        }
+        if(found)return found;
+    }
+    return {kind:'empty',lines:[],source:'',message:HariiroI18n.t('lyricsNoLocal')};
+}
+function readLyrics(handle) {
+    if (!handle) return { kind: 'empty', lines: [], source: '', message: HariiroI18n.t('lyricsNoPlaying') };
+    const path = norm(handle.Path);
+    if(lyricLocationMode()==='eslyric'){
+        const settings=readESLyricSettings();
+        if(settings)return followESLyric(handle,settings);
+        // No ESLyric settings (not installed): as "Same folder as track" below.
+    }
+    // Follow the same four location modes shown by ESLyric, not a mixture
+    // of every folder. Tags means audio metadata, not a disk directory.
+    const mode=lyricLocationMode()==='eslyric'?'track':lyricLocationMode();
+    if(mode==='tags')return embeddedLyrics(handle) ||
+        {kind:'empty',lines:[],source:'',message:HariiroI18n.t('lyricsNoTags')};
+    // ESLyric's own file is a candidate in every file mode; the newest file wins (newestFirst).
+    const candidates=[...new Set(mode==='track'?
+        [...sidecars(path),...extraLyricSidecars(handle),...eslyricSavedFiles(handle)]:
+        [...eslyricSavedFiles(handle),...extraLyricSidecars(handle)])];
+    // Round 34: ESLyric saves lyrics chosen in its search window under its own file name, next to
+    // an older file the fixed order found first; the most recently saved readable file wins.
+    const saved = savedFile(candidates);
+    if (saved) return saved;
     const embedded = embeddedLyrics(handle);
     if (embedded) return embedded;
     return { kind: 'empty', lines: [], source: '', message: HariiroI18n.t('lyricsNoLocal') };
@@ -524,8 +606,8 @@ function on_paint(gr){
  }
 }
 function selectLocationMode(mode){
-    if(!SAVE_LOCATIONS.includes(mode))return false;
-    window.SetProperty(SAVE_LOCATION_KEY,mode);
+    if(!READ_MODES.includes(mode))return false;
+    window.SetProperty(READ_MODE_KEY,mode);
     reloadLyrics();
     return true;
 }
@@ -548,6 +630,12 @@ function reloadESLyricDisplay(showError){
    }}catch(e){console.log('Hariiro lyrics: refresh failed '+path+' '+String(e));}
  }
  if(showError)fb.ShowPopupMessage(HariiroI18n.t('lyricsReloadMissing'),'Hariiro Lyrics');
+ return false;
+}
+// Round 34: JS Panel can only run foobar2000's Preferences command (no page argument); foobar2000
+// opens the page last shown there.
+function openESLyricSettings(){
+ try{if(fb.RunMainMenuCommand('File/Preferences')===true)return true;}catch(e){console.log('Hariiro lyrics: preferences '+String(e));}
  return false;
 }
 function configureReloadMenu(){
@@ -653,6 +741,7 @@ function on_mouse_rbtn_up(x,y) {
     m.AppendMenuItem(0,4,HariiroI18n.t('lyricRequest'));
     m.AppendMenuItem(0,5,HariiroI18n.t('lyricRefresh'));
     m.AppendMenuItem(0,6,HariiroI18n.t('lyricRefreshConfig'));
+    m.AppendMenuItem(0,8,HariiroI18n.t('lyricOpenESLyricSettings'));
     m.AppendMenuSeparator();
     // Round 18: timing offset for this track (only meaningful for timed lyrics).
     const offsetFlags=state.kind==='synced'&&lastTrack?0:1; // MF_GRAYED
@@ -661,6 +750,7 @@ function on_mouse_rbtn_up(x,y) {
     m.AppendMenuItem(offsetFlags,32,HariiroI18n.t('lyricOffsetReset')+' ('+offsetLabel(lyricOffset())+')');
     m.AppendMenuSeparator();
     const selected=lyricLocationMode();
+    m.AppendMenuItem(0,24,(selected==='eslyric'?'✓ ':'   ')+HariiroI18n.t('lyricFollowESLyric'));
     const labels=[
         HariiroI18n.t('lyricTags'),
         HariiroI18n.t('lyricConfig'),
@@ -677,6 +767,8 @@ function on_mouse_rbtn_up(x,y) {
     if(cmd===4){if(!requestLyricInBackground())fb.ShowPopupMessage(HariiroI18n.t('lyricsNoBackground'),'Hariiro Lyrics');return true;}
     if(cmd===5){reloadESLyricDisplay(true);reloadLyrics();return true;}
     if(cmd===6){configureReloadMenu();return true;}
+    if(cmd===8){openESLyricSettings();return true;}
+    if(cmd===24)return selectLocationMode('eslyric');
     if(cmd>=20&&cmd<=22)return selectLocationMode(SAVE_LOCATIONS[cmd-20]);
     if(cmd>=30&&cmd<=32){
         if(cmd===32)trackOffsets.reset(lastTrack);else trackOffsets.nudge(lastTrack,cmd===30?1:-1);

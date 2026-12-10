@@ -3,6 +3,7 @@
 //  - fileNames(): the file names ESLyric can be configured to save under.
 //  - singSeconds(): how long a line takes to sing, for LRC files with line stamps only.
 //  - createOffsets(): per-track timing offsets, kept in a window property of the panel.
+//  - eslyricSettings(): ESLyric's save location / file name, tag names and lyric sources (Round 34).
 'use strict';
 var HariiroLyricTools=(function(){
  // f = {artist, albumArtist, album, title, track, stem}, already cleaned for file names.
@@ -91,5 +92,60 @@ var HariiroLyricTools=(function(){
   function reset(key){return set(key,0);}
   return Object.freeze({get,set,nudge,reset});
  }
- return Object.freeze({fileNames,localPath,singSeconds,createOffsets,OFFSET_STEP:STEP});
+ // Round 34: profile\configuration\foo_uie_eslyric.dll.cfg holds ESLyric's save settings in a
+ // protobuf message: field 8 = location, field 9 = file name, followed by field 10 (ESLyric 1.0.7.0,
+ // checked on the owner's machine). utils.ReadTextFile gives the file as UTF-8 text with invalid
+ // bytes replaced, so the length prefixes (UTF-8 byte counts, < 128 here) are matched by re-counting.
+ // Before them, field 7 holds {1: tag names (Tags source), 3, 6: scripts, 7}; after them, field 17
+ // lists the lyric sources in ESLyric's order: {1: ticked (left out when not), 2: GUID}.
+ // Returns {location, filename, tags: [..] | null, sources: [{id, on}] | null} or null.
+ function utf8Length(ch){const c=ch.codePointAt(0);return c<0x80?1:c<0x800?2:c<0x10000?3:4;}
+ function pbString(text,i){
+  if(i>=text.length)return null;
+  const n=text.charCodeAt(i);
+  if(n>=0x80)return null;
+  let j=i+1,bytes=0;
+  while(bytes<n&&j<text.length){const ch=String.fromCodePoint(text.codePointAt(j));bytes+=utf8Length(ch);j+=ch.length;}
+  if(bytes!==n)return null;
+  const value=text.slice(i+1,j);
+  return /[\u0000-\u001f\ufffd]/.test(value)?null:{value,end:j};
+ }
+ // Tag names: the run of field-1 strings that ends exactly at field 3, the last one before `end`.
+ function eslyricTags(t,end){
+  for(let f3=t.lastIndexOf('\u001a',end);f3>=0&&f3>end-1200;f3=t.lastIndexOf('\u001a',f3-1)){
+   const fmt=pbString(t,f3+1);
+   if(!fmt||(t[fmt.end]!=='2'&&t[fmt.end]!=='9'))continue;
+   for(let s=Math.max(0,f3-600);s<f3;s++){
+    if(t[s]!=='\n')continue;
+    const names=[];let i=s;
+    while(i<f3&&t[i]==='\n'){const v=pbString(t,i+1);if(!v)break;names.push(v.value);i=v.end;}
+    if(i===f3&&names.length)return names;
+   }
+   return null;
+  }
+  return null;
+ }
+ function eslyricSources(t,start){
+  const re=/\u0001[(&](?:\u0008([\u0000\u0001]))?\u0012\$([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})/g;
+  re.lastIndex=start;
+  const out=[];let m,last=start;
+  while((m=re.exec(t))&&m.index-last<64){out.push({id:m[2].toUpperCase(),on:m[1]==='\u0001'});last=re.lastIndex;}
+  return out.length?out:null;
+ }
+ function eslyricSettings(text){
+  const t=String(text||'');
+  for(let i=t.indexOf('B');i>=0;i=t.indexOf('B',i+1)){
+   const location=pbString(t,i+1);
+   if(!location||t[location.end]!=='J')continue;
+   const filename=pbString(t,location.end+1);
+   if(!filename||t[filename.end]!=='P')continue;
+   if(!location.value||!filename.value)continue;
+   return {location:location.value,filename:filename.value,tags:eslyricTags(t,i),sources:eslyricSources(t,filename.end)};
+  }
+  return null;
+ }
+ // ESLyric's built-in sources (Lyric Sources page); the others are online search scripts.
+ const ESLYRIC_SOURCES=Object.freeze({ASSOCIATIONS:'D74A0EEF-FA49-41CD-9049-EC237085F277',
+  TAGS:'376B7154-C21D-45E8-B6F2-06ED94CBCACF',LOCAL_FILE:'8D9F9578-CE52-46C5-BEFC-505B5CBBDAB3'});
+ return Object.freeze({fileNames,localPath,singSeconds,createOffsets,eslyricSettings,ESLYRIC_SOURCES,OFFSET_STEP:STEP});
 })();

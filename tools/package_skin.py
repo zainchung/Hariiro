@@ -16,6 +16,7 @@ Archive layout (Round 25):
     Hariiro-README.zh-CN.txt, Hariiro-README.ja.txt   the same notes in Chinese / Japanese
     preview/*.png            screenshots (docs/preview)
     components/<name>/       <name>.dll from --components + third_party/<name>/LICENSE.txt,
+                             VERSION.txt (the listed version; the DLL must contain it),
                              for every component in third_party/components.json
     THIRD-PARTY-NOTICES.txt  third_party/THIRD-PARTY-NOTICES.txt (only with components)
 Other docs, tests and tools are not included. Before writing, the script checks that
@@ -147,8 +148,14 @@ def extras(components: Path | None) -> list[tuple[str, bytes]]:
             if not licence.is_file():
                 problems.append(f"missing third_party/{name}/LICENSE.txt")
                 continue
+            # Round 33: the installer compares versions; the DLL must be the listed release.
+            version = entry["version"]
+            if version.encode("ascii") not in dll.read_bytes():
+                problems.append(f"{dll}: does not contain version {version} (third_party/components.json)")
+                continue
             out.append((f"components/{name}/{name}.dll", dll.read_bytes()))
             out.append((f"components/{name}/LICENSE.txt", windows_text(licence)))
+            out.append((f"components/{name}/VERSION.txt", (version + "\r\n").encode("ascii")))
         out.append((NOTICES[0], windows_text(ROOT / NOTICES[1])))
     if problems:
         raise SystemExit("Package verification failed:\n  " + "\n  ".join(problems))

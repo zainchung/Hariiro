@@ -11,8 +11,9 @@ include('hariiro_theme.js');
 include('hariiro_favorites.js');
 include('hariiro_dpi.js');
 const MINI_W=440,MINI_H=140,MINI_MAX=220;
-// main.txt: $panel(MiniSide,JS Panel,$eval(%_width% - 40),6,34,$eval(%_height% - 12))
-const SIDE_RIGHT=40,SIDE_TOP=6,SIDE_BOTTOM=6;
+// main.txt: $panel(MiniSide,JS Panel,$eval(%_width% - 40),6,34,$eval(%_height% - 76))
+// Round 32: only the two buttons (6..70); the share button lies below, at 74..104.
+const SIDE_RIGHT=40,SIDE_TOP=6,SIDE_BOTTOM=70;
 const BTN=30,HEART_TOP=34;
 const GLYPH=HariiroDpi.font('Segoe UI Symbol',15,0);
 let hot=-1;

@@ -10,6 +10,23 @@
 // Open Hariiro settings to restore the title bar before switching skins.
 $if($strcmp($getpvar(hariiro.chrome.hidden),1),$windowstyle(hidetitlebar),$windowstyle(showtitlebar))
 $drawrect(0,0,%_width%,%_height%,brushcolor-$if2($getpvar(hariiro.tc.24-25-30),24-25-30) pencolor-null)
+// Round 31: while the window border is dragged (hariiro.resizing = 1, set by ResizeWatch) only the
+// colour above is drawn: Panels UI redraws everything on the CPU for each size step (~490 ms at
+// 1800 x 1457 px, ~35 ms without the layout). ResizeWatch stays outside the condition so it keeps
+// getting on_size; 1 px high and width + height wide, any size change reaches it.
+$panel(ResizeWatch,JS Panel,0,0,$eval(%_width% + %_height%),1)
+$if($strcmp($getpvar(hariiro.resizing),1),
+// Round 32: the background in the deep accent colour (follows the accent and the light tone).
+$drawrect(0,0,%_width%,%_height%,brushcolor-$if2($getpvar(hariiro.tc.58-20-59),58-20-59) pencolor-null)
+// Round 31: a notice in the middle while the layout is hidden (full window only; 520 x 110, cheap).
+$ifgreater(%_height%,220,
+$drawrect($eval(%_width% / 2 - 260),$eval(%_height% / 2 - 55),520,110,brushcolor-$if2($getpvar(hariiro.tc.10-20-42),10-20-42) pencolor-$if2($getpvar(hariiro.tc.220-165-187),220-165-187) alpha-235)
+$font($if($strcmp($getpvar(hariiro.language.shown),zh-CN),Microsoft YaHei UI,$if($strcmp($getpvar(hariiro.language.shown),zh-TW),Microsoft JhengHei UI,Yu Gothic UI)),20,bold,$if2($getpvar(hariiro.tc.249-183-211),249-183-211))
+$drawstring($if($strcmp($getpvar(hariiro.language.shown),zh-CN),正在调整窗口大小,$if($strcmp($getpvar(hariiro.language.shown),zh-TW),正在調整視窗大小,$if($strcmp($getpvar(hariiro.language.shown),en),Resizing the window,$if($strcmp($getpvar(hariiro.language.shown),es),Cambiando el tamaño de la ventana,$if($strcmp($getpvar(hariiro.language.shown),pt),Redimensionando a janela,$if($strcmp($getpvar(hariiro.language.shown),fr),Redimensionnement de la fenêtre,$if($strcmp($getpvar(hariiro.language.shown),de),Fenstergröße wird geändert,$if($strcmp($getpvar(hariiro.language.shown),ru),Изменение размера окна,ウィンドウのサイズを変更中)))))))),$eval(%_width% / 2 - 260),$eval(%_height% / 2 - 45),520,44,$if2($getpvar(hariiro.tc.249-183-211),249-183-211),center vcenter)
+$font($if($strcmp($getpvar(hariiro.language.shown),zh-CN),Microsoft YaHei UI,$if($strcmp($getpvar(hariiro.language.shown),zh-TW),Microsoft JhengHei UI,Yu Gothic UI)),12,,$if2($getpvar(hariiro.tc.229-214-231),229-214-231))
+$drawstring($if($strcmp($getpvar(hariiro.language.shown),zh-CN),松开鼠标后显示界面,$if($strcmp($getpvar(hariiro.language.shown),zh-TW),放開滑鼠後顯示介面,$if($strcmp($getpvar(hariiro.language.shown),en),Release the mouse button to show the layout,$if($strcmp($getpvar(hariiro.language.shown),es),Suelta el botón del ratón para ver la interfaz,$if($strcmp($getpvar(hariiro.language.shown),pt),Solte o botão do mouse para ver a interface,$if($strcmp($getpvar(hariiro.language.shown),fr),Relâchez la souris pour afficher l’interface,$if($strcmp($getpvar(hariiro.language.shown),de),Maustaste loslassen um die Oberfläche zu zeigen,$if($strcmp($getpvar(hariiro.language.shown),ru),Отпустите кнопку мыши чтобы показать интерфейс,ボタンを離すと画面を表示します)))))))),$eval(%_width% / 2 - 260),$eval(%_height% / 2 + 3),520,32,$if2($getpvar(hariiro.tc.229-214-231),229-214-231),center vcenter)
+,)
+,
 // Stage 2B base: transparent JS left browser; wallpaper retained from 2A — draw the shared wallpaper beneath the existing panels.
 // The registered wallpaper lets supported native panels re-use the same canvas snapshot.
 // Round 19: the file is the hariiro.wallpaper variable (settings menu → Wallpaper),
@@ -24,10 +41,15 @@ $if($strcmp($getpvar(hariiro.tone),light),,$drawrect(0,0,%_width%,%_height%,brus
 // Round 28: full window above 220 layout px, the mini player below (one condition: Panels UI
 // evaluates the script as one title-format expression, // lines are comments).
 $ifgreater(%_height%,220,
-// Round 29: the drag area is the whole window and the first panel, so every later panel keeps
-// its clicks (buttons, tabs, search, lists). A press anywhere else moves the window; a
-// double-click maximises / restores. The covers (Album Art elements) keep the mouse.
-$panel(CaptionStrip,JS Panel,0,0,%_width%,%_height%)
+// Round 29: the drag area panels come first, so every later panel keeps its clicks (buttons,
+// tabs, search, lists). A press on them moves the window; a double-click maximises / restores.
+// Round 31: four strips round the window (title bar, left, right, bottom edge) instead of one
+// panel over the window: Panels UI copies the pixels under each windowless panel on every
+// redraw, and the full-window one cost ~140 ms a redraw at 1800 x 1457 px.
+// Round 35: one strip over the empty title-bar span only (between the tabs and the search box),
+// for its double-click. Panels UI itself moves the window when an empty spot is pressed, and
+// while a track plays it redraws the whole window every 500 ms, so each strip cost every redraw.
+$panel(CaptionStrip,JS Panel,366,0,$max($eval(%_width% - 933),1),44)
 // Frameless vector tabs reproduce the original concept's navigation hierarchy.
 // Round 21: skin-drawn labels follow hariiro.language.shown (the resolved language,
 // published by TopChrome) in nine languages.
@@ -68,6 +90,9 @@ $textbutton($eval(%_width% - 57),68,36,33,$if($strcmp($getpvar(hariiro.favorite.
 // One JS metadata panel computes line wrapping and a single vertical flow.
 // It keeps the original fonts and reserves the first-line heart target.
 $panel(NowDetails,JS Panel,$ifgreater(%_width%,1500,$eval(%_width% * 72 / 100 + 198),$eval(%_width% * 84 / 100 + 18)),72,$ifgreater(%_width%,1500,$eval(%_width% * 28 / 100 - 219),$eval(%_width% * 16 / 100 - 42)),190)
+// Round 30: share button under the heart (picture of the playing track, optional streaming link);
+// declared after NowDetails, which it overlaps, so it gets the clicks.
+$panel(ShareButton,JS Panel,$eval(%_width% - 57),101,36,33)
 // Native Panels UI spectrum kept as the simpler, tested visualizer.
 // Spectrum begins 14px beneath the embedded cover; its bottom remains y=309.
 // At the screenshot's ~1290px width this expands from 40 to roughly 69px.
@@ -162,5 +187,9 @@ $font(Segoe UI,9,bold,$if2($getpvar(hariiro.tc.255-232-246),255-232-246))
 $drawstring($if(%isplaying%,%playback_time%,0:00),$eval(%_height% - 10),$eval(%_height% - 33),40,22,$if2($getpvar(hariiro.tc.255-232-246),255-232-246))
 $panel(FooterSeek,JS Panel,$eval(%_height% + 30),$eval(%_height% - 33),$eval(%_width% - %_height% - 128),24)
 $drawstring($if(%isplaying%,%length%,0:00),$eval(%_width% - 94),$eval(%_height% - 33),48,22,$if2($getpvar(hariiro.tc.255-232-246),255-232-246))
-$panel(MiniSide,JS Panel,$eval(%_width% - 40),6,34,$eval(%_height% - 12))
+// Round 32: MiniSide (a child window, drawn above windowless panels) covers only its two
+// buttons, 6..70; the share button sits under the heart in the same column.
+$panel(MiniSide,JS Panel,$eval(%_width% - 40),6,34,$eval(%_height% - 76))
+$panel(ShareButton,JS Panel,$eval(%_width% - 40),74,34,30)
+)
 )

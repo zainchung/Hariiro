@@ -13,7 +13,7 @@ a wallpaper selector (`images/wallpapers/`) with a light or dark interface to ma
 ![Hariiro — light interface on a light wallpaper, blue accent](docs/preview/hariiro-light-sakura.png)
 ![Hariiro — mini player, light and dark](docs/preview/hariiro-mini-player.png)
 
-Current release: **1.0.2** (2026-12-02): mini player button in the title bar, drag the window by any empty spot, menu bar hidden from the first start. Tested with foobar2000 2.26.3, foo_js_panel 1.9.2 and Panels UI (reborn).
+Current release: **1.0.3** (2026-12-10): share button (cover picture with a streaming link), lyrics panel follows ESLyric's settings, faster window resizing, updated components. Tested with foobar2000 2.26.3, foo_js_panel 1.16.1 and Panels UI (reborn) 1.29.0.
 
 **Windows status.** Every change is checked in a real foobar2000 on Windows.
 Covered offline only: display scaling
@@ -54,7 +54,7 @@ Building the release ZIP (needs the two components, e.g. from an installed fooba
 $env:HARIIRO_COMPONENTS_DIR='<foobar2000 profile>\user-components-x64'; npm run package   # -> dist/Hariiro.zip
 ```
 Without the components the ZIP is built for testing only (the script says so).
-Bundled components: Panels UI (reborn) 1.27.1 and foo_js_panel 1.9.2 by Santiago Rodriguez,
+Bundled components: Panels UI (reborn) 1.29.0 and foo_js_panel 1.16.1 by Santiago Rodriguez,
 MIT (`third_party/`).
 
 ## Repository layout

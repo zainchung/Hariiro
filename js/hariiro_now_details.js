@@ -12,6 +12,8 @@ const OTHER=gdi.Font('Yu Gothic UI',11,0);
 const COLOR_TITLE=0xffffeef7, COLOR_ARTIST=0xfff2d4e5;
 const COLOR_ALBUM=0xffdfdfef, COLOR_META=0xffc7d0e6;
 const COLOR_CODEC=0xffd2c7dd, DT=0x8024;
+// Bottom of the share button (main.txt: y 101 + 33) in this panel (y 72).
+const RIGHT_BUTTONS_BOTTOM=62;
 const tf={
  title:fb.TitleFormat('$if2(%title%,%filename%)'),
  artist:fb.TitleFormat('$if2(%artist%,%album artist%)'),
@@ -51,10 +53,12 @@ function on_paint(gr){
  gr=HariiroTheme.graphics(gr);
     const w=window.Width,h=window.Height;if(w<30||h<30)return;
     const handle=fb.GetNowPlaying();
-    if(!handle){gr.GdiDrawText(HariiroI18n.t('notPlaying'),TITLE,COLOR_TITLE,1,1,w-2,35,DT);return;}
+    if(!handle){gr.GdiDrawText(HariiroI18n.t('notPlaying'),TITLE,COLOR_TITLE,1,1,w-2,35,DT);drawShareStatus(gr,w,h,40);return;}
     let y=2;
     function write(text,font,color,cap,rowH,limit=1){
         if(!text)return;
+        // Round 30: rows that start beside the heart or the share button below it keep clear of them.
+        if(y<RIGHT_BUTTONS_BOTTOM)cap=Math.min(cap,w-47);
         const rows=wrapLines(gr,text,font,Math.max(28,cap),limit);
         for(const line of rows){
             if(y+rowH>h)break;
@@ -74,6 +78,28 @@ function on_paint(gr){
     if(genre)write(genre,OTHER,COLOR_META,w-6,18);
     y+=1;
     write(field(handle,'codec'),OTHER,COLOR_CODEC,w-6,20,1);
+    drawShareStatus(gr,w,h,y+6);
+}
+// Round 30: the share button's result ("picture copied", "no link found" ...) for a few seconds,
+// under the details (or over the last rows when they fill the card).
+const STATUS_MS=4500,COLOR_STATUS_BG=0xe01c1730,COLOR_STATUS_FRAME=0x66ffc8e7,COLOR_STATUS=0xffffeef7;
+let shareStatus='',statusTimer=0;
+function drawShareStatus(gr,w,h,y){
+    if(!shareStatus)return;
+    const lines=[];
+    for(const part of shareStatus.split('\n'))lines.push(...wrapLines(gr,part,OTHER,w-16,3-lines.length));
+    if(!lines.length)return;
+    const boxH=Math.min(h,lines.length*18+10),top=Math.max(0,Math.min(y,h-boxH));
+    gr.FillRoundRect(0,top,w-2,boxH-1,6,6,COLOR_STATUS_BG);
+    gr.DrawRoundRect(0,top,w-2,boxH-1,6,6,1,COLOR_STATUS_FRAME);
+    lines.forEach((line,i)=>gr.GdiDrawText(line,OTHER,COLOR_STATUS,7,top+5+i*18,w-14,18,DT));
+}
+function on_notify_data(name,info){
+    if(name!=='Hariiro.ShareStatus')return;
+    shareStatus=String(info||'');
+    if(statusTimer)window.ClearTimeout(statusTimer);
+    statusTimer=shareStatus?window.SetTimeout(()=>{statusTimer=0;shareStatus='';window.Repaint();},STATUS_MS):0;
+    window.Repaint();
 }
 function on_playback_new_track(){window.Repaint();}
 function on_playback_stop(){window.Repaint();}
