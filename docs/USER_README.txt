@@ -93,6 +93,8 @@ Sidebar (left)
   current one. A plain click ends the selection. Playing, locked and queued lists
   are kept.
 - Right-click: Create new playlist, Rename, Duplicate, Remove, Import audio folder.
+- Right-click Music Library: "Music folders..." opens foobar2000's own Media
+  Library page, where the folders of the library are added and removed.
 - Drop files or folders from File Explorer on a playlist row to add them there, or
   on the empty space below the rows to make a new playlist.
 Middle list (GLASS mode)

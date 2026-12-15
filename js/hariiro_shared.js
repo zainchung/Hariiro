@@ -33,6 +33,7 @@ var HariiroShared=(function(){
   chromeHidden:'hariiro.chrome.hidden',
   // Round 29: '1' once the menubar = 0 default was applied to the window (first load only).
   menubarApplied:'hariiro.menubar.applied',
+  windowSized:'hariiro.window.sized', // Round 43: '1' once the first window size was chosen (HariiroFirstSize)
   favoriteCurrent:'hariiro.favorite.current',
   shareLinkSource:'hariiro.share.link', // Round 34: ticked sources in priority order, 'netease,qq,-apple,...' ('-' = off); '' = default (older 'auto' / one source still read)
   wallpaper:'hariiro.wallpaper', // Round 19; also background.image_pvar in the ini

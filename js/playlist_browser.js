@@ -16,6 +16,7 @@ include('hariiro_undo.js');
 include('hariiro_dpi.js');
 include('hariiro_paint_cache.js');
 include('hariiro_drop_fix.js');
+include('hariiro_first_size.js');
 
 const ROW = 30;
 const TABS = 8; // main navigation moved to the shared header
@@ -687,6 +688,12 @@ function undoRestoring(p){
   return !!o&&o.name===String(plman.GetPlaylistName(p))&&Date.now()-o.at<3000;
  }catch(e){return false;}
 }
+// Round 43: foobar2000's own Media Library page (Music folders); Preferences if the command is gone.
+function openMusicFolders(){
+ for(const path of ['Library/Configure','File/Preferences'])
+  try{if(fb.RunMainMenuCommand(path)===true)return true;}catch(e){console.log('Hariiro music folders: '+String(e));}
+ return false;
+}
 function on_mouse_rbtn_up(x,y){
  try{
   const menu=window.CreatePopupMenu(),rows=entries();
@@ -695,6 +702,7 @@ function on_mouse_rbtn_up(x,y){
    menu.AppendMenuItem(0,1,HariiroI18n.t('artistHint'));
    HariiroDpi.popup(menu,x,y);return true;
   }
+  if(row&&row.kind==='library'){menu.AppendMenuItem(0,7,HariiroI18n.t('musicFolders'));menu.AppendMenuSeparator();}
   menu.AppendMenuItem(0,1,HariiroI18n.t('createPlaylist'));
   if(editablePlaylistRow(row)){
    menu.AppendMenuSeparator();
@@ -719,7 +727,8 @@ function on_mouse_rbtn_up(x,y){
     if(!plman.RenamePlaylist(row.index,name))throw new Error(HariiroI18n.t('playlistRenameFailed'));
     if(watchName===row.name)setEditable(row.index);
    }
-  }else if(cmd===3&&editablePlaylistRow(row)){
+  }else if(cmd===7)openMusicFolders();
+  else if(cmd===3&&editablePlaylistRow(row)){
    if(multiMode&&multi.has(row.name))deleteSelectedPlaylists();else confirmRemove(row,x,y);
   }
   else if(cmd===6&&editablePlaylistRow(row)){
@@ -897,4 +906,5 @@ function on_notify_data(name, info) {
 HariiroDropFix.install({plan:externalDropPlan,activate:activateDropTarget});
 // Child-window DPI adapter: must stay the last statement (wraps the callbacks above).
 watchVisible();
+window.SetTimeout(()=>HariiroFirstSize.fit(),400);
 HariiroDpi.install();

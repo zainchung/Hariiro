@@ -602,7 +602,14 @@ function on_notify_data(name,info){
     reveal(loc.PlaylistItemIndex);
     window.Repaint();
 }
-function on_size(){cancelTip();clampScroll();window.Repaint();}
+// Round 43: the repaint during a size change can copy a window background that is not drawn yet (the
+// list stayed black, and nothing repaints it while no track plays), so once more when the size is settled.
+let settleTimer=0;
+function on_size(){
+ cancelTip();clampScroll();window.Repaint();
+ if(settleTimer)window.ClearTimeout(settleTimer);
+ settleTimer=window.SetTimeout(()=>{settleTimer=0;window.Repaint();},700);
+}
 function on_playlist_switch(){cancelTip();scroll=0;hover=-1;hoverAction='';refreshAfterEdit();}
 function on_playlists_changed(){refreshAfterEdit();}
 function on_playlist_items_added(p){if(p===current()){clearImportMessage();refreshAfterEdit();}else {refreshFavoriteKeys();window.Repaint();}}
@@ -633,7 +640,7 @@ miniEqTimer=window.SetInterval(function(){
         HariiroDpi.repaintRect(58,y+2,20,ROW_H-4);
     }catch(e){/* host may be switching playlists */}
 },160);
-function on_script_unload(){if(miniEqTimer)window.ClearInterval(miniEqTimer);if(importMessageTimer)window.ClearTimeout(importMessageTimer);if(clearGlassOriginTimer)window.ClearTimeout(clearGlassOriginTimer);}
+function on_script_unload(){if(miniEqTimer)window.ClearInterval(miniEqTimer);if(importMessageTimer)window.ClearTimeout(importMessageTimer);if(settleTimer)window.ClearTimeout(settleTimer);if(clearGlassOriginTimer)window.ClearTimeout(clearGlassOriginTimer);}
 
 function on_panelsui_variable_changed(name){if(HariiroTheme.isLookVariable(name)||name===HariiroShared.PVAR.language)window.Repaint();}
 
