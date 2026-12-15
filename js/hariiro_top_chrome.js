@@ -166,13 +166,37 @@ window.SetTimeout(applyMenubarDefault,300);
 // Round 26: the last menu entry opens the project's public releases in the default browser.
 // A fixed address only; utils.Run (JS Panel 1.9.2) goes through ShellExecute.
 const RELEASES_URL='https://github.com/zainchung/Hariiro/releases';
-function openReleases(){
+const SUPPORT_URL='https://github.com/sponsors/zainchung'; // Round 40
+function openPage(url){
  try{
-  if(typeof utils.Run==='function'&&utils.Run(RELEASES_URL)!==false)return true;
-  if(typeof ActiveXObject==='function'){new ActiveXObject('WScript.Shell').Run(RELEASES_URL,1,false);return true;}
- }catch(e){console.log('Hariiro releases: '+String(e));}
- try{fb.ShowPopupMessage(RELEASES_URL,'Hariiro');}catch(e){}
+  if(typeof utils.Run==='function'&&utils.Run(url)!==false)return true;
+  if(typeof ActiveXObject==='function'){new ActiveXObject('WScript.Shell').Run(url,1,false);return true;}
+ }catch(e){console.log('Hariiro link: '+String(e));}
+ try{fb.ShowPopupMessage(url,'Hariiro');}catch(e){}
  return false;
+}
+// Round 38: foobar2000's own menus as a submenu of ☰, level by level as in the menu bar. Names as in
+// foobar2000's menu bar (English); each menu gets its own id range (1000, 2000, ...).
+const MAIN_MENUS=['File','Edit','View','Playback','Library','Help'];
+function appendMainMenus(parent,label){
+ if(typeof fb.CreateMainMenuManager!=='function')return null;
+ const managers=[];
+ try{
+  const sub=window.CreatePopupMenu();
+  MAIN_MENUS.forEach((root,i)=>{
+   const mm=fb.CreateMainMenuManager(),menu=window.CreatePopupMenu();
+   mm.Init(root);mm.BuildMenu(menu,1000*(i+1),999);
+   menu.AppendTo(sub,0,root);managers.push(mm);
+  });
+  sub.AppendTo(parent,0,label);
+ }catch(e){console.log('Hariiro main menu: '+String(e));return null;}
+ return managers;
+}
+function runMainMenu(managers,cmd){
+ const i=Math.floor(cmd/1000)-1;
+ if(!managers||i<0||i>=managers.length)return false;
+ try{managers[i].ExecuteByID(cmd-1000*(i+1));}catch(e){console.log('Hariiro main menu: '+String(e));}
+ return true;
 }
 function chromeFlag(key){try{return String(panelsui.GetVariable(key,'0'))==='1';}catch(e){return false;}}
 function settingsMenu(x,y){
@@ -183,7 +207,8 @@ function settingsMenu(x,y){
  menu.AppendMenuItem(0,12,T(mb?'hidemenu':'showmenu'));
  menu.AppendMenuSeparator();
  menu.AppendMenuItem(0,13,T('preferences'));
- menu.AppendMenuItem(0,14,T('foobarMenu'));
+ const mainMenus=appendMainMenus(menu,T('foobarMenu'));
+ if(!mainMenus)menu.AppendMenuItem(0,14,T('foobarMenu')); // older JS Panel: Panels UI's menu popup
  menu.AppendMenuSeparator();
  // Round 21: nine languages, each by its own name, in the owner's reference order.
  const langs=['auto','en','es','pt','zh-CN','zh-TW','ja','fr','de','ru'];
@@ -212,12 +237,15 @@ function settingsMenu(x,y){
  tones.AppendTo(menu,0,T('tone'));
  menu.AppendMenuSeparator();
  menu.AppendMenuItem(0,15,T('githubReleases'));
+ menu.AppendMenuItem(0,16,T('supportAuthor'));
  const cmd=menu.TrackPopupMenu(x,y);
  if(cmd===11)runAction('PVAR:TOGGLE:'+HariiroShared.PVAR.chromeHidden);
  else if(cmd===12)runAction('MENUBAR:toggle');
  else if(cmd===13)runAction('PREFERENCES');
  else if(cmd===14)runAction('MENU');
- else if(cmd===15)openReleases();
+ else if(cmd===15)openPage(RELEASES_URL);
+ else if(cmd===16)openPage(SUPPORT_URL);
+ else if(cmd>=1000&&runMainMenu(mainMenus,cmd)){}
  else if(cmd>=200&&cmd<200+langs.length){HariiroI18n.change(langs[cmd-200]);publishLanguage();}
  else if(cmd>=400&&cmd<400+TONE_MODES.length)setToneMode(TONE_MODES[cmd-400]); // after the 60 wallpaper ids
  else if(cmd>=300&&cmd<300+Math.min(60,wallpapers.length))setWallpaper(wallpapers[cmd-300].file);

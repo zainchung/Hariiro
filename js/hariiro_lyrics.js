@@ -189,8 +189,8 @@ function savedLyricFolders(handle){
         return i>=0?[path.slice(0,i)]:[];
     }
     const configured=norm(window.GetProperty(EXTRA_FOLDERS_KEY,''));
-    return [...new Set(configured.split(/[;\r\n]+/).map(v=>v.trim())
-        .filter(v=>/^(?:[A-Za-z]:[\\/]|\\\\)/.test(v)))].slice(0,8);
+    return [...new Set(configured.split(/[;\r\n]+/)
+        .map(v=>HariiroLyricTools.expandFolder(v,fb.ProfilePath,fb.FoobarPath)).filter(Boolean))].slice(0,8);
 }
 function extraLyricSidecars(handle, folders) {
     if(!handle)return [];
@@ -785,10 +785,11 @@ function on_mouse_rbtn_up(x,y) {
             if(chosen!==null&&chosen!==undefined){
                 const value=norm(chosen).trim().slice(0,3000);
                 const dirs=value.split(/[;\r\n]+/).map(v=>v.trim()).filter(Boolean);
-                if(dirs.length&&dirs.every(d=>/^(?:[A-Za-z]:[\\/]|\\\\)/.test(d))){
-                    window.SetProperty(EXTRA_FOLDERS_KEY,value);
+                if(dirs.length&&dirs.every(d=>HariiroLyricTools.expandFolder(d,fb.ProfilePath,fb.FoobarPath))){
+                    window.SetProperty(EXTRA_FOLDERS_KEY,
+                        dirs.map(d=>HariiroLyricTools.portableFolder(d,fb.ProfilePath,fb.FoobarPath)).join(';'));
                     selectLocationMode('browse');
-                }else console.log('Hariiro lyrics: an absolute lyric save folder is required');
+                }else console.log('Hariiro lyrics: an absolute folder, or one starting with %fb2k_profile_path% or %fb2k_path%, is required');
             }
         }catch(e){console.log('Hariiro lyrics: Browse input '+String(e));}
         return true;

@@ -57,6 +57,26 @@ var HariiroLyricTools=(function(){
  }
  // Rough singing time: CJK and kana take a beat each, Latin letters about a third of one,
  // spaces and punctuation almost nothing. At least one second.
+ // Round 42: chosen lyric folders. "%fb2k_profile_path%\\x" and "%fb2k_path%\\x" follow foobar2000
+ // when it moves. expandFolder -> absolute path, or '' when the entry is neither; portableFolder ->
+ // the entry as stored: inside the profile / foobar2000's folder with the placeholder.
+ const ABSOLUTE=/^(?:[A-Za-z]:[\\/]|\\\\)/;
+ function trimSlash(p){return String(p||'').trim().replace(/[\\/]+$/,'');}
+ function expandFolder(entry,profileDir,foobarDir){
+  const e=trimSlash(entry),m=/^%(fb2k_profile_path|fb2k_path)%(?:[\\/]+(.*))?$/i.exec(e);
+  if(!m)return ABSOLUTE.test(e+'\\')?e:'';
+  return localPath('file-relative://'+(m[2]||''),trimSlash(m[1].toLowerCase()==='fb2k_path'?foobarDir:profileDir));
+ }
+ function portableFolder(entry,profileDir,foobarDir){
+  const e=trimSlash(entry),low=e.replace(/\//g,'\\').toLowerCase();
+  for(const [mark,dir] of [['%fb2k_profile_path%',profileDir],['%fb2k_path%',foobarDir]]){
+   const base=trimSlash(dir).replace(/\//g,'\\').toLowerCase();
+   if(!base)continue;
+   if(low===base)return mark;
+   if(low.startsWith(base+'\\'))return mark+e.slice(base.length).replace(/\//g,'\\');
+  }
+  return e;
+ }
  const BEAT=0.32;
  function singSeconds(text){
   let beats=0;
@@ -147,5 +167,5 @@ var HariiroLyricTools=(function(){
  // ESLyric's built-in sources (Lyric Sources page); the others are online search scripts.
  const ESLYRIC_SOURCES=Object.freeze({ASSOCIATIONS:'D74A0EEF-FA49-41CD-9049-EC237085F277',
   TAGS:'376B7154-C21D-45E8-B6F2-06ED94CBCACF',LOCAL_FILE:'8D9F9578-CE52-46C5-BEFC-505B5CBBDAB3'});
- return Object.freeze({fileNames,localPath,singSeconds,createOffsets,eslyricSettings,ESLYRIC_SOURCES,OFFSET_STEP:STEP});
+ return Object.freeze({fileNames,localPath,expandFolder,portableFolder,singSeconds,createOffsets,eslyricSettings,ESLYRIC_SOURCES,OFFSET_STEP:STEP});
 })();

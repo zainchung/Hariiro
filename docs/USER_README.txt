@@ -1,4 +1,4 @@
-Hariiro — version 1.0.3 (2026-12-10)
+Hariiro — version 1.0.4 (2026-12-15)
 
 A transparent "glass" skin for foobar2000.
 简体中文说明：Hariiro-README.zh-CN.txt　日本語の説明：Hariiro-README.ja.txt
@@ -10,9 +10,11 @@ Requirements
 - foobar2000 v2, 64-bit (tested with 2.26.3), standard or portable install:
   https://www.foobar2000.org/ (not included: its licence allows sharing only the
   unmodified installer)
-- Panels UI (reborn) 1.29.0 and JS Panel (foo_js_panel) 1.16.1: included in
+- Panels UI (reborn) 1.31.0 and JS Panel (foo_js_panel) 1.17.3: included in
   components\ (MIT, see THIRD-PARTY-NOTICES.txt); the installer adds them
-- Optional: ESLyric (x64) for downloading lyrics and the desktop lyrics overlay
+- Optional: ESLyric (x64) for downloading lyrics and the desktop lyrics overlay.
+  It is not in the ZIP (its author gives no licence to pass it on); the installer
+  offers to download it from its official release page github.com/ESLyric/release
 
 What is in this ZIP
 - Hariiro\                 the skin folder
@@ -25,12 +27,14 @@ Install
    already use foobar2000, especially the playlists-v2.0 folder.)
 2. Extract the whole ZIP to any folder and double-click Install-Hariiro.cmd.
    It finds foobar2000, asks before closing it, adds Panels UI (reborn) and
-   JS Panel if foobar2000 does not have them yet (installed ones are kept),
+   JS Panel if foobar2000 does not have them yet or has older versions (the old
+   DLL is kept as a backup), asks whether to download ESLyric when it is missing,
    copies Hariiro\ to <profile>\foo_ui_panels-skins\Hariiro (an existing
    Hariiro folder is first copied to Hariiro.backup-<time>) and starts
    foobar2000. It changes no foobar2000 settings and no playlists.
    foobar2000 in an unusual folder: start it before running the installer, or
    run: powershell -ExecutionPolicy Bypass -File Install-Hariiro.ps1 -FoobarDir "<folder>"
+   Add -ESLyric to download ESLyric without being asked, -NoESLyric to skip it.
 3. First start after adding the components, two clicks:
    a. "New user interface module(s) found": choose "Panels UI (reborn)", OK.
    b. Panels UI opens its own layout wizard. Use the menu
@@ -63,9 +67,11 @@ Top bar
   "Search Result" in the sidebar. Ctrl+A / Ctrl+C / Ctrl+V work in the box;
   right-click for Search now, Paste from clipboard and Clear search.
 - ☰: Hariiro settings: show or hide the Windows title bar
-  and the foobar2000 menu bar, foobar2000 preferences, foobar2000 main menu, Skin language, Accent colour,
-  Wallpaper, Interface colours, and last Hariiro on GitHub (releases), which opens
-  the project's public releases page in your browser. Then the mini player button
+  and the foobar2000 menu bar, foobar2000 preferences, foobar2000 main menu (File, Edit, View, Playback,
+  Library and Help as submenus, like the menu bar), Skin language, Accent colour,
+  Wallpaper, Interface colours, and last two links that open in your browser:
+  Hariiro on GitHub (releases), the project's public releases page, and Support the
+  author, the author's GitHub Sponsors page. Then the mini player button
   (see below), minimise, maximise and the power button (closes foobar2000).
 - Move the window by dragging its edges: the empty part of the title bar and the
   narrow margins on the left, right and bottom. A double-click on the title bar
@@ -109,6 +115,9 @@ Right side
   names, its save location and file name; the track's folder is searched as well.
   Tags, ESLyric's folder, the track's folder or a folder of your choice can be
   picked instead.
+  The chosen folder can be written as %fb2k_profile_path%\lyrics or
+  %fb2k_path%\lyrics, which keeps working when foobar2000 is moved; a folder
+  inside foobar2000 is stored that way by itself.
 - QUEUE (bottom right) shows the playback Queue in place of the lyrics. Drag a row
   onto another to reorder it, onto the bin to remove it; the button at the top
   right of the Queue clears it; right-click for Move up / Move down / Remove from
@@ -136,14 +145,16 @@ Features
   paste into a chat (also saved as profile\hariiro-share.png). "Share picture with a
   streaming link" adds a link to the track from NetEase Cloud Music, QQ Music, Apple
   Music or YouTube Music. Under "Streaming link from", tick the services to use and
-  put them in order ("Move up", "Default order"): the first ticked one that has the
+  put them in order: each service, listed in its order, opens a small menu with
+  "Use this service", "Move up", "Move down" and "Move to the top" ("Default order"
+  resets the list). The first ticked one that has the
   track gives the link. Only then are the title and artist sent, to the ticked
   services; no link is added when none matches. Spotify and Amazon Music can be
   ticked too: they give a link to their search results for the track (nothing is
   sent until it is opened), so below the others they are a fallback.
   With a link, the clipboard holds the picture and the text "title - artist" plus
-  the link: a chat pastes the picture, a text field the text. "Copy the last link"
-  copies the link alone.
+  the link: a chat pastes the picture, a text field the text. "Share the link to
+  this track" looks the link up the same way and copies the link alone, no picture.
 - Sidebar: Artists (grouped from the Music Library) or Playlists with Music
   Library, Favorites and Search Result pinned on top. Create, rename, duplicate
   and remove playlists, import a folder, select several playlists at once.

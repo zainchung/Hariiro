@@ -1,4 +1,4 @@
-Hariiro — version 1.0.3 (2026-12-10) — 简体中文说明
+Hariiro — version 1.0.4 (2026-12-15) — 简体中文说明
 
 foobar2000 的透明“玻璃”风格皮肤。
 
@@ -8,9 +8,10 @@ foobar2000 的透明“玻璃”风格皮肤。
 运行要求
 - foobar2000 v2，64 位（已在 2.26.3 测试），普通安装版或便携版均可：
   https://www.foobar2000.org/（不随包提供：其许可只允许分发未经修改的安装程序）
-- Panels UI (reborn) 1.29.0 和 JS Panel (foo_js_panel) 1.16.1：已放在 components\ 中
+- Panels UI (reborn) 1.31.0 和 JS Panel (foo_js_panel) 1.17.3：已放在 components\ 中
   （MIT 许可，见 THIRD-PARTY-NOTICES.txt），安装脚本会自动安装
-- 可选：ESLyric (x64)，用于下载歌词和桌面歌词
+- 可选：ESLyric (x64)，用于下载歌词和桌面歌词。它不在压缩包里（作者没有给出允许
+  再分发的许可），安装程序会询问是否从其官方发布页 github.com/ESLyric/release 下载
 
 压缩包内容
 - Hariiro\                 皮肤文件夹
@@ -23,12 +24,14 @@ foobar2000 的透明“玻璃”风格皮肤。
    profile 文件夹，尤其是其中的 playlists-v2.0。）
 2. 把整个压缩包解压到任意文件夹，双击 Install-Hariiro.cmd。
    它会：找到 foobar2000；关闭前先征求同意；若 foobar2000 还没有
-   Panels UI (reborn) 和 JS Panel 则自动添加（已安装的不会被替换）；把 Hariiro\
+   Panels UI (reborn) 和 JS Panel，或版本较旧，则自动添加或更新（旧 DLL 保留为备份）；
+   没有 ESLyric 时询问是否下载；把 Hariiro\
    复制到 <profile>\foo_ui_panels-skins\Hariiro（已有的 Hariiro 文件夹会先复制为
    Hariiro.backup-<时间>）；然后启动 foobar2000。它不会修改 foobar2000 的任何
    设置和播放列表。
    foobar2000 装在特殊位置时：先启动 foobar2000 再运行安装程序，或运行：
    powershell -ExecutionPolicy Bypass -File Install-Hariiro.ps1 -FoobarDir "<文件夹>"
+   加上 -ESLyric 可不经询问直接下载 ESLyric，加上 -NoESLyric 则跳过。
 3. 添加组件后首次启动，需要点两下：
    a. 出现 “New user interface module(s) found” 时，选择 “Panels UI (reborn)”，点 OK。
    b. Panels UI 会先打开它自己的布局向导。请使用菜单
@@ -58,8 +61,10 @@ foobar2000 的透明“玻璃”风格皮肤。
 - 搜索框：输入后按 Enter 搜索媒体库，结果放在左侧栏的 “Search Result”。
   框内支持 Ctrl+A / Ctrl+C / Ctrl+V；右键可选 立即搜索、从剪贴板粘贴、清空搜索。
 - ☰：Hariiro 设置：显示或隐藏 Windows 标题栏和 foobar2000 菜单栏、foobar2000
-  首选项、foobar2000 主菜单、皮肤语言、主题色调、壁纸、界面配色，最后一项“访问作者的 GitHub
-  项目（发布页）”会在浏览器中打开项目公开的发布页面。右侧依次是迷你播放器按钮
+  首选项、foobar2000 主菜单（File、Edit、View、Playback、Library、Help 逐级展开，
+  和菜单栏一样）、皮肤语言、主题色调、壁纸、界面配色，最后两项会在浏览器中
+  打开网页：“访问作者的 GitHub 项目（发布页）”是项目公开的发布页面，“支持作者”是作者的
+  GitHub Sponsors 页面。右侧依次是迷你播放器按钮
   （见下文）、最小化、最大化和电源按钮（关闭 foobar2000）。
 - 移动窗口：按住窗口四周拖动，即标题栏的空白处和左、右、下三边的窄边距。双击标题栏
   最大化 / 还原。拖动边框调整窗口大小时只显示主题色调的底色和一条居中提示，松开鼠标后界面立即恢复。
@@ -94,7 +99,9 @@ foobar2000 的透明“玻璃”风格皮肤。
   “打开设置”会打开 foobar2000 首选项，停在上次看过的页面）。歌词来源默认“跟随
   ESLyric 设置”：按 ESLyric 的歌词来源顺序读取（跳过未勾选的），使用它的标签名、
   保存位置和文件名，同时也查找曲目所在文件夹。也可以改为标签、ESLyric 目录、曲目
-  所在文件夹或指定文件夹。
+  所在文件夹或指定文件夹。指定文件夹可以写成 %fb2k_profile_path%\lyrics 或
+  %fb2k_path%\lyrics，移动 foobar2000 后仍然有效；位于 foobar2000 内的文件夹会
+  自动这样保存。
 - QUEUE（右下角）在歌词位置显示播放队列。把一行拖到另一行上可调整顺序，拖到垃圾桶
   上可移除；队列右上角的按钮清空队列；右键可选 上移 / 下移 / 从队列移除 /
   清空播放队列。把曲目或文件拖到队列上即可加入队列。
@@ -116,12 +123,13 @@ foobar2000 的透明“玻璃”风格皮肤。
   艺术家、专辑）并复制到剪贴板，可直接粘贴到聊天中（同时保存为
   profile\hariiro-share.png）。选“分享图片并附带流媒体链接”时，会从网易云音乐、
   QQ 音乐、Apple Music 或 YouTube Music 找到这首歌的链接加到图片上。在“流媒体链接来源”
-  中勾选要用的平台并调整顺序（“提高优先级”“恢复默认顺序”）：按顺序第一个找到这首歌的
+  中勾选要用的平台并调整顺序：各平台按顺序列出，每一项都有自己的小菜单（“使用此来源”
+  “提高优先级”“降低优先级”“设为最优先”；“恢复默认顺序”重置列表）。按顺序第一个找到这首歌的
   平台提供链接。只有这时才会把曲名和艺术家发给勾选的服务；都找不到时不加链接。也可以
   勾选 Spotify 或 Amazon Music：附带的是该曲在它们那里的搜索结果链接（打开链接之前不会
   发送任何内容），放在其他平台后面就是找不到时的备选。附带链接时，剪贴板里同时有图片和文字
-  “曲名 - 艺术家”加链接：粘贴到聊天中得到图片，粘贴到文字框中得到文字。“复制上次的
-  链接”只复制链接。
+  “曲名 - 艺术家”加链接：粘贴到聊天中得到图片，粘贴到文字框中得到文字。“分享当前歌曲
+  的网络链接”用同样的方式查找，只复制链接，不生成图片。
 - 左侧栏：艺术家（按媒体库归类）或播放列表，Music Library、Favorites 和
   Search Result 固定在顶部。可新建、重命名、复制、移除播放列表，导入文件夹，
   一次选中多个播放列表。

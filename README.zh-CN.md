@@ -12,8 +12,8 @@
 ![Hariiro — 浅色壁纸下的浅色界面，蓝色主题](docs/preview/hariiro-light-sakura.png)
 ![Hariiro — 迷你播放器（浅色 / 深色）](docs/preview/hariiro-mini-player.png)
 
-当前版本：**1.0.3**（2026-12-10）：新增分享按钮（封面图片附流媒体链接），歌词面板跟随 ESLyric 设置，调整窗口大小更流畅，组件更新。已在 foobar2000 2.26.3、foo_js_panel 1.16.1 和
-Panels UI (reborn) 1.29.0 上测试。效果图使用的是虚构的示例专辑。
+当前版本：**1.0.4**（2026-12-15）：可单独分享歌曲链接，foobar2000 主菜单改为层级菜单，安装程序可选下载 ESLyric，歌词文件夹支持便携写法，组件更新。已在 foobar2000 2.26.3、foo_js_panel 1.17.3 和
+Panels UI (reborn) 1.31.0 上测试。效果图使用的是虚构的示例专辑。
 
 ## 安装
 

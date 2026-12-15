@@ -1,13 +1,13 @@
 // Hariiro: share button under the heart (Round 30).
 // SPDX-License-Identifier: MIT - Copyright (c) 2026 zainchung - see LICENSE
-// A click opens a small menu: a picture of the playing track (cover, title, artist, album),
-// optionally with the streaming link that matches it best (HariiroShareLinks). The picture is
+// A click opens a small menu: a picture of the playing track (cover, title, artist, album), its
+// streaming link (HariiroShareLinks), or both. The picture is
 // saved as <profile>\hariiro-share.png and copied to the clipboard, ready to paste into a chat.
 // No subfolder: utils.CreateFolder is a stub in JS Panel 1.9.2 (its log: "doesn't implement").
 // JS Panel cannot put a picture on the clipboard and utils.Run shows the window it starts, so a
 // small VBScript (wscript has no window) starts a hidden PowerShell that copies the PNG. The
 // script finds the PNG next to itself, so its text has no path in it (wscript reads ANSI only).
-// Nothing is sent anywhere unless the owner picks "with a streaming link".
+// Nothing is sent anywhere unless the owner picks an item with a link.
 'use strict';
 include('hariiro_shared.js');
 include('hariiro_i18n.js');
@@ -45,7 +45,7 @@ const SOURCE_KEYS={netease:'shareNetease',qq:'shareQq',apple:'shareApple',youtub
 // In the picture: the service's name (the menu says "search results" for these two).
 const CARD_LABEL={spotify:'Spotify',amazon:'Amazon Music'};
 const TIMEOUT_MS=10000;
-let over=false,busy=false,mark='',lastLink=null,markTimer=0;
+let over=false,busy=false,mark='',markTimer=0;
 const tf={title:fb.TitleFormat('$if2(%title%,%filename%)'),artist:fb.TitleFormat('$if2(%artist%,%album artist%)'),
  album:fb.TitleFormat('[%album%]'),length:fb.TitleFormat('[%length_seconds_fp%]')};
 function field(h,k){try{return String(tf[k].EvalWithMetadb(h)||'').replace(/[\r\n\t]+/g,' ').trim();}catch(e){return '';}}
@@ -116,7 +116,6 @@ function share(withLink){
   try{if(cover)cover.Dispose();}catch(e){}
   busy=false;
   if(ok){
-   lastLink=link?link.url:lastLink;
    setMark('✓');
    tip(withLink&&!link?T('shareNoLink'):link?T(link.search?'shareCopiedSearch':'shareCopied')+'\n'+link.url:T('shareCopied'));
   }else window.Repaint();
@@ -127,33 +126,58 @@ function share(withLink){
  return HariiroShareLinks.lookup(meta,sources(),HariiroI18n.current(),fetchText).then(finish,e=>{
   console.log('Hariiro share link: '+String(e));return finish(null);});
 }
-// Menu ids: 10+i tick / untick source i, 30+i move source i up, 40 default order.
+// Round 41: the playing track's link alone, as text (no picture).
+function shareLink(){
+ const h=fb.GetNowPlaying();
+ if(!h){tip(T('shareNothing'));return Promise.resolve(false);}
+ if(busy)return Promise.resolve(false);
+ busy=true;window.Repaint();tip(T('shareBusy'));
+ const finish=link=>{
+  busy=false;
+  if(!link){tip(T('shareLinkNone'));setMark('!');return false;}
+  try{copy('text',link.url);}
+  catch(e){console.log('Hariiro share: '+String(e));tip(T('shareLinkFailed')+' '+String(e&&e.message||e));setMark('!');return false;}
+  setMark('✓');tip(T('shareLinkCopied')+' · '+T(SOURCE_KEYS[link.platform])+'\n'+link.url);
+  return true;
+ };
+ return HariiroShareLinks.lookup(trackOf(h),sources(),HariiroI18n.current(),fetchText).then(finish,e=>{
+  console.log('Hariiro share link: '+String(e));return finish(null);});
+}
+// Menu ids: 10+i tick / untick source i, 30+i move it up, 50+i move it down, 70+i move it to the
+// top, 40 default order. Round 37: each source (in its order) is a submenu with these, so ticks and
+// order are in one place.
 function shareMenu(x,y){
  const list=sources(),playing=!!fb.GetNowPlaying(),anyOn=list.some(s=>s.on);
- const menu=window.CreatePopupMenu(),src=window.CreatePopupMenu(),up=window.CreatePopupMenu();
+ const menu=window.CreatePopupMenu(),src=window.CreatePopupMenu();
  const off=playing&&!busy?0:1; // MF_GRAYED
  menu.AppendMenuItem(off,1,T('shareImage'));
+ menu.AppendMenuItem(anyOn?off:1,3,T('shareLink'));
  menu.AppendMenuItem(anyOn?off:1,2,T('shareWithLink'));
- list.forEach((s,i)=>src.AppendMenuItem(0,10+i,(s.on?'✓ ':'   ')+T(SOURCE_KEYS[s.platform])));
+ const last=list.length-1;
+ list.forEach((s,i)=>{
+  const row=window.CreatePopupMenu();
+  row.AppendMenuItem(0,10+i,(s.on?'✓ ':'    ')+T('shareUseSource'));
+  row.AppendMenuSeparator();
+  row.AppendMenuItem(i>0?0:1,30+i,'↑ '+T('shareMoveUp'));
+  row.AppendMenuItem(i<last?0:1,50+i,'↓ '+T('shareMoveDown'));
+  row.AppendMenuItem(i>0?0:1,70+i,'⤒ '+T('shareMoveTop'));
+  row.AppendTo(src,0,(i+1)+'. '+(s.on?'✓ ':'    ')+T(SOURCE_KEYS[s.platform]));
+ });
  src.AppendMenuSeparator();
- list.forEach((s,i)=>{if(i>0)up.AppendMenuItem(0,30+i,'↑ '+T(SOURCE_KEYS[s.platform]));});
- up.AppendTo(src,0,T('shareMoveUp'));
  src.AppendMenuItem(0,40,T('shareDefaultOrder'));
  src.AppendTo(menu,0,T('shareLinkSource'));
  menu.AppendMenuSeparator();
- menu.AppendMenuItem(lastLink?0:1,3,T('shareCopyLink'));
  let saved=false;try{saved=!!utils.IsFile(picturePath());}catch(e){}
  menu.AppendMenuItem(saved?0:1,4,T('shareShowFile'));
  const cmd=menu.TrackPopupMenu(x,y);
  if(cmd===1)share(false);
  else if(cmd===2)share(true);
- else if(cmd===3&&lastLink){
-  try{copy('text',lastLink);tip(T('shareLinkCopied')+'\n'+lastLink);}
-  catch(e){console.log('Hariiro share: '+String(e));tip(T('shareFailed')+' '+String(e&&e.message||e));setMark('!');}
- }
+ else if(cmd===3)shareLink();
  else if(cmd===4){try{launch('explorer.exe','/select,"'+picturePath()+'"',true);}catch(e){console.log('Hariiro share: '+String(e));}}
  else if(cmd>=10&&cmd<10+list.length){list[cmd-10].on=!list[cmd-10].on;saveSources(list);}
  else if(cmd>30&&cmd<30+list.length){const i=cmd-30;[list[i-1],list[i]]=[list[i],list[i-1]];saveSources(list);}
+ else if(cmd>=50&&cmd<50+last){const i=cmd-50;[list[i],list[i+1]]=[list[i+1],list[i]];saveSources(list);}
+ else if(cmd>70&&cmd<70+list.length){list.unshift(list.splice(cmd-70,1)[0]);saveSources(list);}
  else if(cmd===40)saveSources(null);
  return true;
 }
