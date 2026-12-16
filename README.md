@@ -24,6 +24,22 @@ limit: ESLyric cannot be embedded in a Panels UI panel (the skin reads saved lyr
 
 Questions and ideas: [Discussions](https://github.com/zainchung/Hariiro/discussions); bugs: [Issues](https://github.com/zainchung/Hariiro/issues).
 
+## Make it yours
+
+The layout is designed; the look is yours. Customize:
+- **Accent color** — drop a folder into `images/controls/` (six bundled, each with a light variant)
+- **Wallpaper** — drop an image into `images/wallpapers/`; light/dark follows it automatically
+- **Control icons** — replace the PNGs in your accent folder
+
+The design stays consistent. The look is yours.
+
+## Support
+
+Hariiro is free and open source under the [MIT License](LICENSE).
+If you enjoy it and would like to support continued development,
+you can sponsor it on [GitHub Sponsors](https://github.com/sponsors/zainchung) —
+entirely optional, always appreciated.
+
 ## License
 
 Released under the [MIT License](LICENSE), Copyright (c) 2026 zainchung. This covers the
