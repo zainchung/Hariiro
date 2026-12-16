@@ -26,12 +26,10 @@ Questions and ideas: [Discussions](https://github.com/zainchung/Hariiro/discussi
 
 ## Make it yours
 
-The layout is designed; the look is yours. Customize:
-- **Accent color** — drop a folder into `images/controls/` (six bundled, each with a light variant)
-- **Wallpaper** — drop an image into `images/wallpapers/`; light/dark follows it automatically
-- **Control icons** — replace the PNGs in your accent folder
-
-The design stays consistent. The look is yours.
+The layout is fixed by design; the look is yours. In the skin folder (`<profile>\foo_ui_panels-skins\Hariiro`):
+- **Accent colour** — copy a folder in `images/controls/` (six bundled), rename it, then edit its PNGs and `theme.json`; select it in ☰ → Accent colour
+- **Wallpaper** — add a JPG, PNG or BMP to `images/wallpapers/`, then select it in ☰ → Wallpaper; light/dark follows it by default
+- **Control icons** — replace the PNGs in your accent folder and its `light/` subfolder, keeping file names and transparency
 
 ## Support
 
