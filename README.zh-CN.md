@@ -42,6 +42,20 @@ Panels UI (reborn) 1.31.0 上测试。效果图使用的是虚构的示例专辑
 
 提问和建议请到 [讨论区](https://github.com/zainchung/Hariiro/discussions)；问题反馈请提 [Issue](https://github.com/zainchung/Hariiro/issues)。
 
+## 外观自定义
+
+布局是设计好的，样子是你的。可以自定义：
+- **色调**——往 `images/controls/` 放一个文件夹即一套主题（自带六种，含浅色变体）
+- **壁纸**——往 `images/wallpapers/` 扔图片，明暗自动跟随
+- **控制图标**——替换主题文件夹里的 PNG 即可
+
+设计保持一致，样子归你。
+
+## 支持
+
+Hariiro 免费开源，采用 [MIT 许可证](LICENSE)。
+如果用得顺手、想支持它继续维护，可以在 [GitHub Sponsors](https://github.com/sponsors/zainchung) 赞助——完全自愿，无论如何都谢谢你。
+
 ## 许可
 
 以 [MIT 许可证](LICENSE) 发布，Copyright (c) 2026 zainchung，适用于脚本、布局、文档和全部自带图片
