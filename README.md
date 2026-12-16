@@ -16,10 +16,9 @@ a wallpaper selector (`images/wallpapers/`) with a light or dark interface to ma
 Current release: **1.0.4** (2026-12-15): share the streaming link alone, foobar2000's main menu as submenus, optional ESLyric download in the installer, portable lyrics folder, updated components. Tested with foobar2000 2.26.3, foo_js_panel 1.17.3 and Panels UI (reborn) 1.31.0.
 
 **Windows status.** Every change is checked in a real foobar2000 on Windows.
-Covered offline only: display scaling
-other than the test machine's (125 % / 150 %, moving between monitors, the 2x icons and the
-seek bar / lyrics card child windows at those scales), Japanese IME pre-edit, the mini
-player at display scaling other than 100 %, and the undo notice's 8-second expiry. Known
+Display scaling: used at 100 % and, mainly, 150 %.
+Covered offline only: 125 % and other scales, moving between monitors with different
+scaling, Japanese IME pre-edit, and the undo notice's 8-second expiry. Known
 limit: ESLyric cannot be embedded in a Panels UI panel (the skin reads saved lyrics only).
 
 **[Guide](docs/GUIDE.md)**: what each panel does, shortcuts and multi-select, drag and drop, and how to change the look.

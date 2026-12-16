@@ -210,9 +210,9 @@ Known limits
   (letters, digits and spaces are always safe, e.g. D:\Program\foobar2000).
   Otherwise JS Panel cannot read the skin's scripts and the skin stays blank,
   for example a Simplified Chinese folder name on a Japanese Windows.
-- Not yet tested on Windows: 125 % / 150 % display scaling and moving the window
-  between monitors with different scaling, Japanese IME pre-edit text in the
-  search box.
+- Tested on Windows at 100 % and 150 % display scaling. Not yet tested: 125 % and
+  other scales, moving the window between monitors with different scaling, Japanese
+  IME pre-edit text in the search box.
 
 Updating
 - Run Install-Hariiro.cmd again (or copy the Hariiro folder over your skin folder

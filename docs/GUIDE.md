@@ -3,9 +3,10 @@
 What each part of the window does, the keyboard and mouse shortcuts, and how to change the look.
 To install Hariiro, see the [README](../README.md#install).
 
-![Hariiro demo: multi-select, shortcuts, drag and drop, accent colours](guide/hariiro-demo.gif)
+![Hariiro demo: multi-select, shortcuts, drag and drop, accent colours, mini player](guide/hariiro-demo.gif)
 
 - [The window](#the-window)
+- [Mini player](#mini-player)
 - [Shortcuts and multi-select](#shortcuts-and-multi-select)
 - [Drag and drop](#drag-and-drop)
 - [The ☰ menu](#the--menu)
@@ -38,6 +39,19 @@ track to the clipboard, ready to paste into a chat, with a streaming link if you
 **6. Bottom bar.** Playback order, 5 seconds back and forward, previous, play / pause, next, output
 device, seek bar and volume. The mouse wheel works on the seek bar (5 s) and the volume (2.5 dB).
 **Desk** turns ESLyric's desktop lyrics on or off; it needs ESLyric.
+
+## Mini player
+
+![The mini player, light and dark](preview/hariiro-mini-player.png)
+
+The button to the right of ☰ shrinks Hariiro to a small card: cover, title, playback order, previous,
+play / pause, next, output device and seek bar. The heart and the share button are there too.
+
+- Drag the card anywhere on the screen, by any part except the buttons and the seek bar.
+- Click the button at its top right, or double-click the card, to go back to the full window at its
+  old size.
+
+It follows the light or dark interface.
 
 ## Shortcuts and multi-select
 
