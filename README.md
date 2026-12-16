@@ -22,6 +22,8 @@ seek bar / lyrics card child windows at those scales), Japanese IME pre-edit, th
 player at display scaling other than 100 %, and the undo notice's 8-second expiry. Known
 limit: ESLyric cannot be embedded in a Panels UI panel (the skin reads saved lyrics only).
 
+**[Guide](docs/GUIDE.md)**: what each panel does, shortcuts and multi-select, drag and drop, and how to change the look.
+
 Questions and ideas: [Discussions](https://github.com/zainchung/Hariiro/discussions); bugs: [Issues](https://github.com/zainchung/Hariiro/issues).
 
 ## Make it yours
