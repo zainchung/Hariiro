@@ -125,7 +125,7 @@ Right side
   right of the Queue clears it; right-click for Move up / Move down / Remove from
   queue / Clear playback queue. Drop tracks or files on it to queue them.
 - Desk (bottom right) turns ESLyric's desktop lyrics on or off (needs ESLyric);
-  right-click it to set the ESLyric command.
+  right-click it to set the ESLyric command. This feature is experimental.
 Bottom bar
 - From left to right: playback order (Default, Repeat playlist / track, Random,
   Shuffle tracks / albums), 5 s back, previous, play / pause, next, 5 s forward,

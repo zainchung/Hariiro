@@ -7,6 +7,7 @@ To install Hariiro, see the [README](../README.md#install).
 
 - [The window](#the-window)
 - [Mini player](#mini-player)
+- [Desk button and ESLyric (experimental)](#desk-button-and-eslyric-experimental)
 - [Shortcuts and multi-select](#shortcuts-and-multi-select)
 - [Drag and drop](#drag-and-drop)
 - [The ☰ menu](#the--menu)
@@ -38,7 +39,8 @@ track to the clipboard, ready to paste into a chat, with a streaming link if you
 
 **6. Bottom bar.** Playback order, 5 seconds back and forward, previous, play / pause, next, output
 device, seek bar and volume. The mouse wheel works on the seek bar (5 s) and the volume (2.5 dB).
-**Desk** turns ESLyric's desktop lyrics on or off; it needs ESLyric.
+**Desk** turns ESLyric's desktop lyrics on or off; see
+[Desk button and ESLyric](#desk-button-and-eslyric-experimental).
 
 ## Mini player
 
@@ -52,6 +54,25 @@ play / pause, next, output device and seek bar. The heart and the share button a
   old size.
 
 It follows the light or dark interface.
+
+## Desk button and ESLyric (experimental)
+
+**This feature is experimental.** It needs the optional ESLyric component (x64). Hariiro only runs
+ESLyric's own menu commands, so it may stop working when an ESLyric version names them differently.
+
+**Desk**, at the bottom right, shows or hides ESLyric's desktop lyrics. The switch follows ESLyric's
+own state, also when you change it elsewhere. **Desk —** means that ESLyric is not installed.
+Right-click it to refresh the state, or to set the menu command if ESLyric uses another name.
+
+Right-click the lyrics panel for the rest:
+
+- open ESLyric's lyric search window, or request lyrics in the background;
+- reload ESLyric's lyric display;
+- open the foobar2000 preferences, where ESLyric has its page;
+- read lyrics from where ESLyric saves them (**Follow ESLyric settings**, the default).
+
+Lyrics you find appear in Hariiro's panel once ESLyric has saved them. The look of the desktop lyrics
+is set in ESLyric, and its own panel cannot be embedded in Hariiro.
 
 ## Shortcuts and multi-select
 
