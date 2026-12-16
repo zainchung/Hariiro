@@ -51,6 +51,20 @@ foo_js_panel 1.17.3、Panels UI (reborn) 1.31.0 で確認しています。ス�
 
 質問やアイデアは [Discussions](https://github.com/zainchung/Hariiro/discussions) へ、不具合の報告は [Issues](https://github.com/zainchung/Hariiro/issues) へどうぞ。
 
+## 自分好みに
+
+レイアウトは設計済み、見た目はあなたのもの。カスタマイズできるのは：
+- **アクセントカラー** — `images/controls/` にフォルダを置くだけ（6種同梱、各ライト版あり）
+- **壁紙** — `images/wallpapers/` に画像を置くだけ。明暗は自動で追随
+- **コントロールアイコン** — テーマフォルダ内の PNG を差し替え
+
+デザインは一貫して、見た目はあなたのもの。
+
+## サポート
+
+Hariiro は [MIT ライセンス](LICENSE) の無料オープンソースです。
+気に入って開発を応援したい場合は [GitHub Sponsors](https://github.com/sponsors/zainchung) からどうぞ。完全に任意で、いつでも感謝しています。
+
 ## ライセンス
 
 [MIT License](LICENSE)、Copyright (c) 2026 zainchung。スクリプト、レイアウト、ドキュメント、同梱のすべての画像
