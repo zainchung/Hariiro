@@ -129,6 +129,7 @@ def extras(components: Path | None) -> list[tuple[str, bytes]]:
         data = windows_text(path) if rel.endswith(".ps1") else path.read_bytes()
         out.append((path.name, data))
     previews = sorted((ROOT / PREVIEW_DIR).glob("*.png")) if (ROOT / PREVIEW_DIR).is_dir() else []
+    previews = [p for p in previews if p.name != "hariiro-webui.png"]  # only in tools/package_webui.py's ZIP
     if not previews:
         problems.append(f"no screenshots in {PREVIEW_DIR}")
     for path in previews:

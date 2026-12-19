@@ -13,6 +13,9 @@ a wallpaper selector (`images/wallpapers/`) with a light or dark interface to ma
 ![Hariiro — light interface on a light wallpaper, blue accent](docs/preview/hariiro-light-sakura.png)
 ![Hariiro — mini player, light and dark](docs/preview/hariiro-mini-player.png)
 
+**New: Hariiro Web UI (beta, recommended).** The same look with about a third of the CPU load and much smoother lists.
+[One download with both interfaces](https://github.com/zainchung/Hariiro/releases/tag/webui-beta-1); the installer asks which one, and your classic skin, playlists and favourites stay.
+
 Current release: **1.0.4** (2026-12-15): share the streaming link alone, foobar2000's main menu as submenus, optional ESLyric download in the installer, portable lyrics folder, updated components. Tested with foobar2000 2.26.3, foo_js_panel 1.17.3 and Panels UI (reborn) 1.31.0.
 
 **Windows status.** Every change is checked in a real foobar2000 on Windows.
@@ -81,6 +84,7 @@ MIT (`third_party/`).
 | `images/` | Wallpapers (`images/wallpapers/`) and one folder per accent colour with its control and corner PNGs and `theme.json` (`images/controls/README.md`) |
 | `tools/` | `package_skin.py` (builds and verifies the release ZIP), `installer/` (`Install-Hariiro.cmd` / `.ps1`), `generate_controls.py`, `make_accent_palette.py`, `make_light_controls.py` (control images) |
 | `docs/` | `USER_README.txt` (packaged as `Hariiro-README.txt`) and its Chinese / Japanese versions, `preview/` (screenshots) |
+| `webui/` | Hariiro as a page for JS Panel's Web UI (beta). `node tools/build_webui.mjs --serve` shows it in a browser with invented data; `python tools/package_webui.py --components <folder>` builds the ZIP with both interfaces |
 | `third_party/` | Licences and versions of the bundled components |
 
 `npm run package` fails if any `include()`d script, panel script, or `images/...`

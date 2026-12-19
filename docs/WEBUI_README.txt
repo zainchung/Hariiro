@@ -1,0 +1,57 @@
+Hariiro Web UI — beta 1 (2026-12-19)
+
+Hariiro as a web page that fills foobar2000's window, run by JS Panel's "Web UI (JS Panel)".
+This is a test version. The ZIP also has the classic Hariiro (Panels UI skin, stable): the installer
+asks which one you want. The classic skin is described in Hariiro-README.txt.
+
+Why we recommend the Web UI (measured on one PC, playing with lyrics and spectrum)
++ CPU: about 10 % of one core; the classic skin 27 %
++ Fast scrolling in a long list: 144 frames a second; the classic skin about 28
++ Lyrics are looked up online by themselves (OpenLyrics is included)
+Stay with the classic skin if you want
+- less memory: 106 MB instead of 140 MB; in a 3-hour test the Web UI rose slowly to 230 MB
+- to drag tracks from the list into other programs
+- the version that has been tested longer, or your Windows 10 has no WebView2 Runtime
+
+Requirements
+- foobar2000 v2, 64-bit (tested with 2.26.3), started once: https://www.foobar2000.org/
+- Windows 11, or Windows 10 with Microsoft's WebView2 Runtime (usually already there)
+- In the ZIP, installed when missing: JS Panel 1.17.3 and OpenLyrics 1.14 (both MIT licensed)
+- Optional: ESLyric (desktop lyrics). The installer asks whether to download it.
+
+Install
+1. If you already use foobar2000, back up its profile folder first.
+2. Extract the whole ZIP and double-click Install-Hariiro.cmd. Press Enter for the Web UI, or 2 for
+   the classic skin. It asks before closing foobar2000.
+3. foobar2000 starts and asks "New user interface module(s) found": choose "Web UI (JS Panel)", OK.
+   Not asked? File > Preferences > Display > User interface module > Web UI (JS Panel).
+   If another web template opens, choose "hariiro" with View > JS Panel > Web UI template...
+
+Coming from the classic skin: foobar2000 opens Preferences > Display instead of that question. At
+"User interface module" choose Web UI (JS Panel), click OK and let it restart. The classic skin stays. Playlists and favourites are shared; choose colours,
+wallpaper and other looks again in the ☰ menu. To get the other interface later, run the installer
+again.
+
+Back to your old interface: File > Preferences > Display > User interface module, choose the one you
+had. To remove Hariiro Web UI, also delete <profile>\webview-ui\hariiro.
+(<profile>: the "profile" folder beside foobar2000.exe, or %APPDATA%\foobar2000-v2.)
+
+Lyrics
+- When a track starts and has no lyrics in its tags, its folder or <profile>\lyrics, OpenLyrics looks
+  for them online (QQ Music, NetEase) and saves synced ones in <profile>\lyrics. For that it sends
+  the track's artist, album and title to those services. To turn it off: Preferences > Tools >
+  OpenLyrics > Searching, untick "Automatically search remote sources...".
+- ESLyric then only reads the saved lyrics and shows its desktop lyrics; its own online sources are
+  off. Preferences > Tools > ESLyric > Lyric Options > Lyric Sources turns them on.
+- These are the settings of a new installation only. If you already use OpenLyrics or ESLyric, the
+  installer leaves your settings alone; set them as above if you like.
+
+Known limits
+- Tracks cannot be dragged from the list into other programs.
+- Lyrics of tracks with characters such as ? : / in the title may not reach ESLyric's desktop lyrics.
+- Tested on Windows 11 at 150 % display scale only.
+
+Please report problems (with your foobar2000 and JS Panel versions):
+https://github.com/zainchung/Hariiro/issues
+
+Licence: MIT (see LICENSE). Copyright (c) 2026 zainchung.

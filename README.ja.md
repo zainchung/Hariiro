@@ -13,6 +13,9 @@
 ![Hariiro — 明るい壁紙でのライトな画面、ブルー](docs/preview/hariiro-light-sakura.png)
 ![Hariiro — ミニプレーヤー（ライト / ダーク）](docs/preview/hariiro-mini-player.png)
 
+**新登場：Hariiro Web UI（ベータ版、おすすめ）。** 見た目はそのままで、CPU 使用率は約 3 分の 1、リストもなめらかです。
+[1 つの ZIP に両方の画面](https://github.com/zainchung/Hariiro/releases/tag/webui-beta-1)が入っていて、インストール時に選べます。クラシックスキン、プレイリスト、お気に入りは残ります。
+
 現在のバージョン：**1.0.4**（2026-12-15）：曲のリンクだけを共有、foobar2000 のメインメニューを階層表示、インストーラーで ESLyric を任意ダウンロード、歌詞フォルダーのポータブル表記、コンポーネントを更新。foobar2000 2.26.3、
 foo_js_panel 1.17.3、Panels UI (reborn) 1.31.0 で確認しています。スクリーンショットは架空のサンプル
 アルバムです。
