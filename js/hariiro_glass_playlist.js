@@ -187,7 +187,7 @@ function getCover(g){
     if(covers.has(g.key))return covers.get(g.key);
     let image=null,reflection=null;
     try{
-        const art=utils.GetAlbumArtV2(g.handle,0);
+        const art=HariiroShared.coverArt(g.handle);
         if(art&&art.Width>0&&art.Height>0){
             // Compute once per cover: a vertically flipped 78px bitmap reused by
             // every repaint. The parent draws its alpha falloff in three slices.

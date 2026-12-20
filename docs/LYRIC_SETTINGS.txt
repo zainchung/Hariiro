@@ -1,0 +1,72 @@
+Hariiro: recommended lyric settings / 推荐的歌词设置 / おすすめの歌詞設定
+
+================================================================ English
+OpenLyrics finds lyrics online and saves them; ESLyric reads the saved ones and shows its desktop
+lyrics. All pages are in foobar2000's File > Preferences > Tools.
+
+OpenLyrics
+  Searching       tick "Automatically search remote sources for lyrics when a new track starts, ..."
+  Saving          Autosave: "Only synced lyrics";  Save method: "Save to text file"
+  Search sources  Local files, Metadata tags, QQ Music, NetEase Online Music
+                  (the two online ones receive the track's artist, album and title)
+  ... > Local files   Storage directory: "foobar2000 configuration directory"
+
+ESLyric > Lyric Options
+  Lyric Sources   tick Lyric associations, Tags and Local File; untick the online ones
+  Save Settings   Location: %fb2k_profile_path%lyrics
+                  Filename: [%artist% - ]%title%
+  Keep the online sources ticked if you do not let OpenLyrics search.
+
+The installer can do this for you, but it replaces all settings of OpenLyrics or ESLyric, their fonts and
+colours too; the old file is kept beside the new one:
+  Install-Hariiro.cmd -LyricSettings Change
+To undo: close foobar2000; in <profile>\configuration, delete foo_openlyrics.dll.cfg or
+foo_uie_eslyric.dll.cfg and give the newest "....dll.cfg.backup-<time>" its name.
+
+================================================================ 简体中文
+OpenLyrics 负责上网查找并保存歌词；ESLyric 读取保存好的歌词，显示桌面歌词。
+以下页面都在 foobar2000 的 File > Preferences > Tools 里。
+
+OpenLyrics
+  Searching       勾选“Automatically search remote sources for lyrics when a new track starts, ...”
+  Saving          Autosave 选“Only synced lyrics”；Save method 选“Save to text file”
+  Search sources  Local files、Metadata tags、QQ Music、NetEase Online Music
+                  （后两个是在线来源，会收到歌曲的歌手、专辑和歌名）
+  ... > Local files   Storage directory 选“foobar2000 configuration directory”
+
+ESLyric > Lyric Options
+  Lyric Sources   勾选 Lyric associations、Tags、Local File；取消勾选在线来源
+  Save Settings   Location：%fb2k_profile_path%lyrics
+                  Filename：[%artist% - ]%title%
+  如果不让 OpenLyrics 上网查找，请保留 ESLyric 的在线来源。
+
+安装程序可以代你设置，但会替换 OpenLyrics 或 ESLyric 的全部设置，包括它们的字体和颜色；
+旧文件会保留在新文件旁边：
+  Install-Hariiro.cmd -LyricSettings Change
+要恢复：关闭 foobar2000，在 <profile>\configuration 里删除 foo_openlyrics.dll.cfg 或
+foo_uie_eslyric.dll.cfg，再把最新的“....dll.cfg.backup-<时间>”改回原名。
+
+================================================================ 日本語
+OpenLyrics が歌詞をオンラインで探して保存し、ESLyric は保存済みの歌詞を読んでデスクトップ歌詞を
+表示します。どのページも foobar2000 の File > Preferences > Tools にあります。
+
+OpenLyrics
+  Searching       「Automatically search remote sources for lyrics when a new track starts, ...」にチェック
+  Saving          Autosave は「Only synced lyrics」、Save method は「Save to text file」
+  Search sources  Local files、Metadata tags、QQ Music、NetEase Online Music
+                  （後の 2 つはオンラインで、アーティスト、アルバム、曲名が送信されます）
+  ... > Local files   Storage directory は「foobar2000 configuration directory」
+
+ESLyric > Lyric Options
+  Lyric Sources   Lyric associations、Tags、Local File にチェック。オンラインのものは外す
+  Save Settings   Location：%fb2k_profile_path%lyrics
+                  Filename：[%artist% - ]%title%
+  OpenLyrics にオンライン検索をさせない場合は、ESLyric のオンラインのチェックを残してください。
+
+インストーラーでも設定できますが、OpenLyrics や ESLyric の設定がフォントや色も含めてすべて置き換わります。
+古いファイルは新しいファイルの隣に残ります：
+  Install-Hariiro.cmd -LyricSettings Change
+元に戻すには：foobar2000 を終了し、<profile>\configuration の foo_openlyrics.dll.cfg または
+foo_uie_eslyric.dll.cfg を削除して、最新の「....dll.cfg.backup-<日時>」を元の名前に変えます。
+
+(<profile>: the "profile" folder beside foobar2000.exe, or %APPDATA%\foobar2000-v2)

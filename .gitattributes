@@ -13,3 +13,4 @@
 *.ico binary
 *.dll binary
 *.zip binary
+*.cfg binary

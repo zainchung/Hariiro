@@ -1,11 +1,11 @@
 Hariiro — third-party components bundled in components\
 
-The Hariiro release ZIP includes two foobar2000 components so that the installer can set up a
-fresh foobar2000 in one step. They are unmodified binaries (64-bit) of the versions below, each
-under its own MIT License (components\<name>\LICENSE.txt). The installer copies a component
-only when foobar2000 does not have it yet; an installed copy is never replaced.
+The ZIP includes three foobar2000 components so that the installer can set up a fresh foobar2000
+in one step. They are unmodified binaries (64-bit) of the versions below, each under its own MIT
+License (components\<name>\LICENSE.txt). The installer copies a component when foobar2000 does not
+have it yet; it replaces an older Panels UI or JS Panel, and keeps the old DLL.
 
-Panels UI (reborn) — foo_ui_panels 1.31.0
+Panels UI (reborn) — foo_ui_panels 1.31.0 (classic skin only)
   Copyright (c) 2026 Santiago Rodriguez — MIT License
   https://github.com/santiagorod92/foo_ui_panels
 
@@ -13,5 +13,10 @@ JS Panel — foo_js_panel 1.17.3
   Copyright (c) 2026 Santiago Rodriguez — MIT License
   https://github.com/santiagorod92/foo_js_panel
 
+OpenLyrics — foo_openlyrics 1.14
+  Copyright (c) 2021 Jacques Heunis — MIT License
+  https://github.com/jacquesh/foo_openlyrics
+
 Not included: foobar2000 itself (its licence allows redistributing only the unmodified
-installer: get it from https://www.foobar2000.org/) and ESLyric (optional).
+installer: get it from https://www.foobar2000.org/) and ESLyric (optional; the installer can
+download it from its official release page).

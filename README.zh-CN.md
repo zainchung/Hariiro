@@ -2,63 +2,78 @@
 
 [English](README.md) | 简体中文 | [日本語](README.ja.md)
 
-基于 **Panels UI (reborn)** 和 JS Panel 的 foobar2000 透明“玻璃”风格皮肤：带封面和倒影的玻璃播放列表、
-艺术家 / 媒体库 / 播放列表导航、可撤销的播放队列、本地歌词（ESLyric 保存的文件和标签，可按曲目调整偏移）、
-图片化的播放控制、以文件夹形式扩展的主题色调（`images/controls/`，自带六种）、壁纸选择（`images/wallpapers/`）
-以及九种界面语言（English、Español、Português、简体中文、繁體中文、日本語、Français、Deutsch、Русский）。
-新安装默认使用 GLASS 模式。
+foobar2000 的玻璃风格皮肤，带专辑封面、同步歌词、播放队列和迷你播放器。
 
-![Hariiro — 正在播放（含歌词）](docs/preview/hariiro-glass-now-playing.png)
-![Hariiro — 浅色壁纸下的浅色界面，蓝色主题](docs/preview/hariiro-light-sakura.png)
-![Hariiro — 迷你播放器（浅色 / 深色）](docs/preview/hariiro-mini-player.png)
+![Hariiro 演示：多选、拖放、主题色调和迷你播放器](docs/guide/hariiro-demo.gif)
 
-当前版本：**1.0.4**（2026-12-15）：可单独分享歌曲链接，foobar2000 主菜单改为层级菜单，安装程序可选下载 ESLyric，歌词文件夹支持便携写法，组件更新。已在 foobar2000 2.26.3、foo_js_panel 1.17.3 和
-Panels UI (reborn) 1.31.0 上测试。效果图使用的是虚构的示例专辑。
+**[下载 Hariiro.zip](https://github.com/zainchung/Hariiro/releases/latest)** · [使用指南（英文）](docs/GUIDE.md) · [操作说明](docs/USER_README.zh-CN.txt) · [报告问题](https://github.com/zainchung/Hariiro/issues)
+
+需要 Windows 和 64 位的 [foobar2000](https://www.foobar2000.org/) v2，**普通安装版和便携版**都可以。
 
 ## 安装
 
-1. 安装 [foobar2000](https://www.foobar2000.org/) v2（64 位）并启动一次。foobar2000 不随包提供：
-   其许可只允许分发未经修改的安装程序。
-2. 从[最新 Release](https://github.com/zainchung/Hariiro/releases/latest) 下载 `Hariiro.zip`，解压后双击 **`Install-Hariiro.cmd`**。它会找到 foobar2000，关闭前先征求同意，
-   缺少时从 `components\` 添加 Panels UI (reborn) 和 JS Panel（已安装的不会被替换），把 `Hariiro\` 复制到
-   `<profile>\foo_ui_panels-skins\Hariiro`（已有的会先备份），然后启动 foobar2000。不会修改任何设置和播放列表。
-3. 首次启动点两下：在 “New user interface module(s) found” 中选择 **Panels UI (reborn)**，
-   然后选择菜单 **View → Panels UI → Skins → Hariiro**（Panels UI 会先打开它自己的布局向导）。
+1. **启动 foobar2000** 并保持打开，让安装程序能找到它。如果你有多个 foobar2000，只打开要用的那个。
+2. **下载 `Hariiro.zip`**，全部解压后双击 **`Install-Hariiro.cmd`**。关闭 foobar2000 前会先询问，需要的组件会自动装好。
+3. foobar2000 重新启动后，**选择 Hariiro**：
+   - 在 “New user interface module(s) found” 中选 **Panels UI (reborn)**，点 OK。
+   - Panels UI 会打开它自己的布局向导，点它的**关闭**按钮，再在菜单里选 **View → Panels UI → Skins → Hariiro**。
 
-手动安装、回退、切换语言和全部操作说明：[`docs/USER_README.zh-CN.txt`](docs/USER_README.zh-CN.txt)
-（在压缩包中为 `Hariiro-README.zh-CN.txt`）。
+已经在用 foobar2000？请先备份 profile 文件夹。
 
-## 主要功能
+更新时，运行新版本的安装程序即可，设置和播放列表都会保留。
 
-- **GLASS 列表**：按专辑分组的透明播放列表，带封面、倒影和心形收藏按钮。
-- **迷你播放器**：只有封面、曲目信息、播放控制和进度条的小窗口（☰ 右边的按钮）。
-- **左侧栏**：艺术家或播放列表；新建、重命名、复制、移除、导入文件夹；Ctrl / Shift + 点击多选，Delete 删除。
-- **拖放**：曲目拖到播放列表或队列；从资源管理器拖入文件和文件夹，自动排序并跳过重复项。
-- **搜索媒体库**、**收藏**、**播放队列面板**（拖动排序、垃圾桶移除、清空）。
-- **歌词**：带时间轴或纯文本，拖动跳转，按曲目提前 / 延后 0.5 秒，开关 ESLyric 桌面歌词。
-- **撤销**：被删除的播放列表、曲目和队列项可通过 8 秒提示或 **Ctrl+Z** 恢复。
-- **主题色调**和**壁纸**可通过放入文件夹 / 图片自行扩展；**九种语言**（菜单 ☰ → 皮肤语言）。
-- **界面配色**：根据壁纸明暗自动切换浅色 / 深色界面，也可固定（菜单 ☰ → 界面配色）。
+> **想试试新的？** [Web UI 测试版](https://github.com/zainchung/Hariiro/releases/tag/webui-beta-2)外观相同，CPU 占用更低，滚动更流畅。目前还是测试版。
 
-提问和建议请到 [讨论区](https://github.com/zainchung/Hariiro/discussions)；问题反馈请提 [Issue](https://github.com/zainchung/Hariiro/issues)。
+## 功能
 
-## 外观自定义
+- **播放列表**按专辑分组，带封面
+- **拖放**：在曲目列表、播放列表和队列之间拖动，也可以直接从资源管理器拖入
+- **快捷键和多选**，误删可以用 Ctrl+Z 撤销
+- **歌词**随音乐滚动，来自文件或标签，没有时自动上网查找
+- **迷你播放器**，点一下就能切换
+- **外观随你换**：六种主题色调、浅色或深色界面，还可以添加自己的壁纸、色调和图标
+- **分享**正在播放的歌曲图片，需要时可附上流媒体链接
+- **九种语言**：English、Español、Português、Français、Deutsch、Русский、简体中文、繁體中文、日本語
 
-布局固定，外观随你换。以下路径都在皮肤文件夹（`<profile>\foo_ui_panels-skins\Hariiro`）内：
-- **主题色调**：复制 `images/controls/` 里的任一文件夹（自带六种）并改名，再修改其中的 PNG 和 `theme.json`，然后在 ☰ → 主题色调 中选用
-- **壁纸**：把 JPG、PNG 或 BMP 图片放进 `images/wallpapers/`，在 ☰ → 壁纸 中选用；界面明暗默认自动跟随
-- **控制图标**：替换色调文件夹及其 `light/` 子文件夹里的 PNG，保留文件名和透明背景
+![浅色壁纸和蓝色主题的 Hariiro](docs/preview/hariiro-light-sakura.png)
+![迷你播放器，浅色和深色](docs/preview/hariiro-mini-player.png)
 
-## 支持
+每个面板和快捷键的用法见[操作说明](docs/USER_README.zh-CN.txt)，更换外观的方法见[使用指南（英文）](docs/GUIDE.md#change-the-look)。
 
-Hariiro 免费开源，采用 [MIT 许可证](LICENSE)。
-如果用得顺手、想支持它继续维护，可以在 [GitHub Sponsors](https://github.com/sponsors/zainchung) 赞助。赞助完全自愿，感谢你的使用与支持。
+## 常见问题
 
-## 许可
+**便携版 foobar2000 能用吗？**
+能。运行安装程序前先打开你的便携版，所有文件都会装进它自己的 `profile` 文件夹。
 
-以 [MIT 许可证](LICENSE) 发布，Copyright (c) 2026 zainchung，适用于脚本、布局、文档和全部自带图片
-（控件、边角和两张壁纸）。该许可不授予修改版使用 “Hariiro” 名称的权利。Release 压缩包按各自的 MIT 许可
-原样附带 Panels UI (reborn) 和 foo_js_panel（`components\`、`THIRD-PARTY-NOTICES.txt`）。
-foobar2000 和 ESLyric 不随包提供，请按其各自的许可另行安装。
+**有没有已经装好 Hariiro 的 foobar2000？**
+没有。foobar2000 的许可只允许分发它的原版安装程序。
 
-开发相关内容（仓库结构、测试、打包）见英文 [README](README.md)。
+**会改动我的播放列表或设置吗？**
+安装程序不会动你的播放列表。它只写入歌词组件的设置，如果你已经有自己的设置，会先询问再替换。Hariiro 会添加几个自己的播放列表，例如 Favorites。从播放列表移除曲目不会删除音乐文件。
+
+**为什么没有歌词？**
+歌曲没有歌词时，随皮肤安装的 OpenLyrics 会自动上网查找并保存，但不是每首都能找到。这时可以：
+1. 在空白的歌词面板里点 **OpenLyrics** 或 **ESLyric** 手动搜索。歌词保存后，Hariiro 才会显示。
+2. 如果歌词在别的文件夹，右键点空白的歌词面板，选 **指定歌词目录**。
+3. 如果你保留了自己的 OpenLyrics 或 ESLyric 设置，可以对照[推荐设置](docs/LYRIC_SETTINGS.txt)检查一下。
+
+**会联网发送什么吗？**
+查找歌词时，OpenLyrics 会把歌手、专辑和歌名发送给 QQ 音乐和网易云音乐。不需要的话，在 File → Preferences → Tools → OpenLyrics → Searching 里取消勾选自动搜索。流媒体链接只在你需要时才会查找。
+
+**可以移动面板吗？**
+不能，布局是固定的。色调、壁纸和图标都可以换。
+
+**怎么换回原来的界面？**
+在 File → Preferences → Display → User interface module 里选原来的界面，之后可以删除 foobar2000 profile 中的 `foo_ui_panels-skins\Hariiro` 文件夹。
+
+还有其他问题？欢迎到[讨论区](https://github.com/zainchung/Hariiro/discussions)提问。
+
+## 开发者
+
+测试过的版本、已知限制、安装程序改动了什么、代码结构和打包方法：**[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**（英文）。
+
+## 支持与许可
+
+Hariiro 免费开源，采用 [MIT 许可证](LICENSE)。如果你喜欢它，可以在 [GitHub Sponsors](https://github.com/sponsors/zainchung) 上赞助。完全自愿，感谢支持。
+
+附带的组件：Santiago Rodriguez 的 Panels UI (reborn) 1.31.0 和 foo_js_panel 1.17.3，以及 Jacques Heunis 的 OpenLyrics 1.14，均按各自的 [MIT 许可](third_party/THIRD-PARTY-NOTICES.txt)提供。

@@ -15,6 +15,8 @@ Archive layout (Round 25):
     Hariiro-README.txt       docs/USER_README.txt (end-user notes); LICENSE (MIT)
     Hariiro-README.zh-CN.txt, Hariiro-README.ja.txt   the same notes in Chinese / Japanese
     preview/*.png            screenshots (docs/preview)
+    defaults/*.dll.cfg       settings for OpenLyrics and ESLyric, used only where there are none yet
+                             (or after a yes); Hariiro-lyric-settings.txt says how to set them by hand
     components/<name>/       <name>.dll from --components + third_party/<name>/LICENSE.txt,
                              VERSION.txt (the listed version; the DLL must contain it),
                              for every component in third_party/components.json
@@ -43,6 +45,8 @@ USER_README = ("Hariiro-README.txt", "docs/USER_README.txt")  # (zip path, sourc
 USER_README_TRANSLATIONS = (("Hariiro-README.zh-CN.txt", "docs/USER_README.zh-CN.txt"),
                             ("Hariiro-README.ja.txt", "docs/USER_README.ja.txt"))
 SKIN_DIR = "Hariiro"
+LYRIC_SETTINGS = ("Hariiro-lyric-settings.txt", "docs/LYRIC_SETTINGS.txt")
+LYRIC_DEFAULTS = "tools/installer/defaults"
 INSTALLER = ("tools/installer/Install-Hariiro.cmd", "tools/installer/Install-Hariiro.ps1")
 PREVIEW_DIR = "docs/preview"
 COMPONENTS = "third_party/components.json"
@@ -128,7 +132,10 @@ def extras(components: Path | None) -> list[tuple[str, bytes]]:
             continue
         data = windows_text(path) if rel.endswith(".ps1") else path.read_bytes()
         out.append((path.name, data))
+    out.append((LYRIC_SETTINGS[0], windows_text(ROOT / LYRIC_SETTINGS[1])))
+    out += [(f"defaults/{p.name}", p.read_bytes()) for p in sorted((ROOT / LYRIC_DEFAULTS).glob("*.dll.cfg"))]
     previews = sorted((ROOT / PREVIEW_DIR).glob("*.png")) if (ROOT / PREVIEW_DIR).is_dir() else []
+    previews = [p for p in previews if p.name != "hariiro-webui.png"]  # only in tools/package_webui.py's ZIP
     if not previews:
         problems.append(f"no screenshots in {PREVIEW_DIR}")
     for path in previews:
@@ -150,7 +157,7 @@ def extras(components: Path | None) -> list[tuple[str, bytes]]:
                 continue
             # Round 33: the installer compares versions; the DLL must be the listed release.
             version = entry["version"]
-            if version.encode("ascii") not in dll.read_bytes():
+            if not re.search(rb"(?<![\d.])" + re.escape(version.encode("ascii")) + rb"(?![\d.])", dll.read_bytes()):
                 problems.append(f"{dll}: does not contain version {version} (third_party/components.json)")
                 continue
             out.append((f"components/{name}/{name}.dll", dll.read_bytes()))

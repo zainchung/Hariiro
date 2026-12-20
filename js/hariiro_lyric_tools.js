@@ -3,6 +3,7 @@
 //  - fileNames(): the file names ESLyric can be configured to save under.
 //  - singSeconds(): how long a line takes to sing, for LRC files with line stamps only.
 //  - createOffsets(): per-track timing offsets, kept in a window property of the panel.
+//  - ownNames() / openLyricsNames(): the names ESLyric / OpenLyrics save under (Round 45, also the Web UI's).
 //  - eslyricSettings(): ESLyric's save location / file name, tag names and lyric sources (Round 34).
 'use strict';
 var HariiroLyricTools=(function(){
@@ -32,6 +33,21 @@ var HariiroLyricTools=(function(){
    album&&track&&title?album+'\\'+track+'. '+title:'',
    album&&track&&title?album+'\\'+track+' - '+title:''
   ].filter(Boolean))];
+ }
+ // Round 45: a name as the tags give it, spaces at its ends (also full-width ones) included, then without them.
+ function cleanPart(s){return s.replace(/[<>:"/|?*\x00-\x1f]/g,'_').replace(/[. ]+$/g,'').replace(/\s+/g,' ').trim().slice(0,160);}
+ function ownNames(name){
+  const parts=String(name||'').split('\\');
+  if(!parts.join('').trim())return [];
+  return [...new Set([parts.map(v=>v.replace(/[<>:"/|?*\x00-\x1f]/g,'_')),parts.map(cleanPart)]
+   .map(v=>v.filter(Boolean).join('\\')).filter(Boolean))];
+ }
+ // OpenLyrics' default, in %profile%\lyrics: $replace([%artist% - ][%title%],/,-,\,-,<,-,>,-,:,-,",-,|,-,?,-,*,-)
+ function openLyricsNames(artist,title){
+  const a=String(artist||''),t=String(title||'');
+  if(!t.trim())return [];
+  return [...new Set([v=>v,v=>v.trim()].map(fit=>((a.trim()?fit(a)+' - ':'')+fit(t))
+   .replace(/[/\\<>:"|?*]/g,'-').replace(/[\x00-\x1f]/g,'_')))];
  }
  // A track's local file path, or '' for streams and unknown schemes. Portable foobar2000
  // stores "file-relative://..\Music\x.flac", relative to its own folder (fb.FoobarPath).
@@ -167,5 +183,5 @@ var HariiroLyricTools=(function(){
  // ESLyric's built-in sources (Lyric Sources page); the others are online search scripts.
  const ESLYRIC_SOURCES=Object.freeze({ASSOCIATIONS:'D74A0EEF-FA49-41CD-9049-EC237085F277',
   TAGS:'376B7154-C21D-45E8-B6F2-06ED94CBCACF',LOCAL_FILE:'8D9F9578-CE52-46C5-BEFC-505B5CBBDAB3'});
- return Object.freeze({fileNames,localPath,expandFolder,portableFolder,singSeconds,createOffsets,eslyricSettings,ESLYRIC_SOURCES,OFFSET_STEP:STEP});
+ return Object.freeze({fileNames,ownNames,openLyricsNames,localPath,expandFolder,portableFolder,singSeconds,createOffsets,eslyricSettings,ESLYRIC_SOURCES,OFFSET_STEP:STEP});
 })();

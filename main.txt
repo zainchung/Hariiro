@@ -83,7 +83,8 @@ $panel(GlassPlaylist,JS Panel,248,89,$eval(%_width% * 72 / 100 - 277),$eval(%_he
 // Right artwork and metadata retain their coordinates, without a redundant header or VIS switch.
 // Artwork caps at 180px to preserve the fixed spectrum-row boundary.
 $drawrect($eval(%_width% * 72 / 100 - 10),58,$eval(%_width% * 28 / 100 - 6),265,brushcolor-$if2($getpvar(hariiro.tc.10-20-42),10-20-42) pencolor-$if2($getpvar(hariiro.tc.220-165-187),220-165-187) alpha-54)
-$panel(Cover,Album Art,$eval(%_width% * 72 / 100 + 4),72,$ifgreater(%_width%,1500,180,$eval(%_width% * 12 / 100)),$ifgreater(%_width%,1500,180,$eval(%_width% * 12 / 100)))
+// Round 45: the Album Art element shows no disc picture; for files that have only that one a script draws it.
+$if($strcmp($getpvar(hariiro.cover.disc),1),$panel(DiscCover,JS Panel,$eval(%_width% * 72 / 100 + 4),72,$ifgreater(%_width%,1500,180,$eval(%_width% * 12 / 100)),$ifgreater(%_width%,1500,180,$eval(%_width% * 12 / 100))),$panel(Cover,Album Art,$eval(%_width% * 72 / 100 + 4),72,$ifgreater(%_width%,1500,180,$eval(%_width% * 12 / 100)),$ifgreater(%_width%,1500,180,$eval(%_width% * 12 / 100))))
 $drawrect($eval(%_width% * 72 / 100 + 4),72,$ifgreater(%_width%,1500,180,$eval(%_width% * 12 / 100)),$ifgreater(%_width%,1500,180,$eval(%_width% * 12 / 100)),brushcolor-null pencolor-$if2($getpvar(hariiro.tc.245-190-213),245-190-213))
 $font(Segoe UI Symbol,18,,$if2($getpvar(hariiro.tc.250-181-211),250-181-211))
 $textbutton($eval(%_width% - 57),68,36,33,$if($strcmp($getpvar(hariiro.favorite.current),1),♥,♡),,JSPANEL:Playlists:togglefavorite,TOOLTIP,'現在の曲を Favorites へ追加 / 解除')
@@ -139,7 +140,7 @@ $imageabs(16,$eval(%_height% - 113),28,28,images/controls/$if($strcmp($getpvar(h
 $imageabs($eval(%_width% - 44),$eval(%_height% - 113),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tr.png)
 $imageabs(16,$eval(%_height% - 36),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
 $imageabs($eval(%_width% - 44),$eval(%_height% - 36),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
-$panel(FooterCover,Album Art,34,$eval(%_height% - 99),67,67)
+$if($strcmp($getpvar(hariiro.cover.disc),1),$panel(FooterDiscCover,JS Panel,34,$eval(%_height% - 99),67,67),$panel(FooterCover,Album Art,34,$eval(%_height% - 99),67,67))
 $drawrect(34,$eval(%_height% - 99),67,67,brushcolor-null pencolor-$if2($getpvar(hariiro.tc.226-173-197),226-173-197))
 $font(Yu Gothic UI,11,bold)
 $drawstring($if(%isplaying%,%title%,Hariiro),112,$eval(%_height% - 96),$eval(%_width% * 16 / 100 - 25),23,$if2($getpvar(hariiro.tc.253-228-240),253-228-240))

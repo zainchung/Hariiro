@@ -4,6 +4,7 @@
 // drag area above it (MiniCaption) moves the window from the cover too; the Album Art element
 // used before is a child window and kept the mouse.
 'use strict';
+include('hariiro_shared.js');
 let art=null,artPath=null;
 function release(){try{if(art&&art.Dispose)art.Dispose();}catch(e){}art=null;artPath=null;}
 // Front cover of the playing track, read once per track.
@@ -13,7 +14,7 @@ function current(){
  if(!h){release();return null;}
  if(artPath!==h.Path){
   release();artPath=h.Path;
-  try{art=utils.GetAlbumArtV2(h,0)||null;}catch(e){console.log('Hariiro mini cover: '+String(e));art=null;}
+  try{art=HariiroShared.coverArt(h);}catch(e){console.log('Hariiro mini cover: '+String(e));art=null;}
  }
  return art;
 }

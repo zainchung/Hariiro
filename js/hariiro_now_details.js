@@ -101,9 +101,27 @@ function on_notify_data(name,info){
     statusTimer=shareStatus?window.SetTimeout(()=>{statusTimer=0;shareStatus='';window.Repaint();},STATUS_MS):0;
     window.Repaint();
 }
-function on_playback_new_track(){window.Repaint();}
-function on_playback_stop(){window.Repaint();}
-function on_playback_edited(){window.Repaint();}
+// Round 45: the Album Art elements of main.txt show no disc picture; main.txt swaps them for a file that has only
+// that one. The disc picture is asked for in the background (few files have one), the front cover only after it:
+// for a playing track without a front cover JS Panel 1.17.3 never answers.
+const FRONT=0,DISC=2;
+function setDiscCover(on){
+    try{const v=on?'1':'';if(String(panelsui.GetVariable(HariiroShared.PVAR.coverDisc,''))!==v)panelsui.SetVariable(HariiroShared.PVAR.coverDisc,v);}
+    catch(e){console.log('Hariiro cover: '+String(e));}
+}
+function size(image){const n=image?image.Width:0;try{if(image)image.Dispose();}catch(e){}return n;}
+function checkCover(){
+    const handle=fb.GetNowPlaying(),path=handle&&handle.Path;
+    if(!handle||typeof utils.GetAlbumArtAsyncV2!=='function'){setDiscCover(false);return Promise.resolve();}
+    return Promise.resolve(utils.GetAlbumArtAsyncV2(window.ID,handle,DISC,false)).then(r=>{
+        const disc=size(r&&r.image),now=fb.GetNowPlaying();
+        if(now&&now.Path===path)setDiscCover(disc>0&&!size(utils.GetAlbumArtV2(handle,FRONT,false)));
+    }).catch(e=>{console.log('Hariiro cover: '+String(e));setDiscCover(false);});
+}
+checkCover();
+function on_playback_new_track(){checkCover();window.Repaint();}
+function on_playback_stop(reason){if(reason!==2)setDiscCover(false);window.Repaint();}
+function on_playback_edited(){checkCover();window.Repaint();}
 function on_metadb_changed(){window.Repaint();}
 function on_size(){window.Repaint();}
 
