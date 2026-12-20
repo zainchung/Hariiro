@@ -1,4 +1,4 @@
-Hariiro — version 1.0.4 (2026-12-15) — 简体中文说明
+Hariiro — version 1.0.5 (2026-12-20) — 简体中文说明
 
 foobar2000 的透明“玻璃”风格皮肤。
 
@@ -8,15 +8,17 @@ foobar2000 的透明“玻璃”风格皮肤。
 运行要求
 - foobar2000 v2，64 位（已在 2.26.3 测试），普通安装版或便携版均可：
   https://www.foobar2000.org/（不随包提供：其许可只允许分发未经修改的安装程序）
-- Panels UI (reborn) 1.31.0 和 JS Panel (foo_js_panel) 1.17.3：已放在 components\ 中
-  （MIT 许可，见 THIRD-PARTY-NOTICES.txt），安装脚本会自动安装
-- 可选：ESLyric (x64)，用于下载歌词和桌面歌词。它不在压缩包里（作者没有给出允许
+- Panels UI (reborn) 1.31.0、JS Panel (foo_js_panel) 1.17.3 和 OpenLyrics 1.14：已放在
+  components\ 中（MIT 许可，见 THIRD-PARTY-NOTICES.txt），安装程序会自动安装
+- 可选：ESLyric (x64)，用于桌面歌词，也可搜索歌词。它不在压缩包里（作者没有给出允许
   再分发的许可），安装程序会询问是否从其官方发布页 github.com/ESLyric/release 下载
 
 压缩包内容
 - Hariiro\                 皮肤文件夹
 - Install-Hariiro.cmd      安装程序（实际工作由 Install-Hariiro.ps1 完成）
-- components\              Panels UI (reborn) 和 JS Panel 及其许可证
+- components\              Panels UI (reborn)、JS Panel 和 OpenLyrics 及其许可证
+- defaults\                歌词设置，只在 OpenLyrics 或 ESLyric 还没有设置时使用
+- Hariiro-lyric-settings.txt  同样的设置，供手动设置时参考
 - preview\                 效果图
 
 安装
@@ -24,20 +26,21 @@ foobar2000 的透明“玻璃”风格皮肤。
    profile 文件夹，尤其是其中的 playlists-v2.0。）
 2. 把整个压缩包解压到任意文件夹，双击 Install-Hariiro.cmd。
    它会：找到 foobar2000；关闭前先征求同意；若 foobar2000 还没有
-   Panels UI (reborn) 和 JS Panel，或版本较旧，则自动添加或更新（旧 DLL 保留为备份）；
+   Panels UI (reborn)、JS Panel 和 OpenLyrics 则自动添加，Panels UI 和 JS Panel 版本较旧时
+   自动更新（旧 DLL 保留为备份）；
    没有 ESLyric 时询问是否下载；把 Hariiro\
    复制到 <profile>\foo_ui_panels-skins\Hariiro（已有的 Hariiro 文件夹会先复制为
-   Hariiro.backup-<时间>）；然后启动 foobar2000。它不会修改 foobar2000 的任何
-   设置和播放列表。
+   Hariiro.backup-<时间>）；然后启动 foobar2000。除歌词设置外（见下面的“歌词”），
+   它不会修改 foobar2000 的任何设置和播放列表。
    foobar2000 装在特殊位置时：先启动 foobar2000 再运行安装程序，或运行：
    powershell -ExecutionPolicy Bypass -File Install-Hariiro.ps1 -FoobarDir "<文件夹>"
    加上 -ESLyric 可不经询问直接下载 ESLyric，加上 -NoESLyric 则跳过。
 3. 添加组件后首次启动，需要点两下：
    a. 出现 “New user interface module(s) found” 时，选择 “Panels UI (reborn)”，点 OK。
-   b. Panels UI 会先打开它自己的布局向导。请使用菜单
+   b. Panels UI 会先打开它自己的布局向导，点它的“关闭”按钮，然后使用菜单
       View > Panels UI > Skins（最后一项）> Hariiro。foobar2000 会记住这个选择。
 
-手动安装（不使用安装程序）：安装两个组件（把 components\<名称>\<名称>.dll 复制到
+手动安装（不使用安装程序）：安装三个组件（把 components\<名称>\<名称>.dll 复制到
 <profile>\user-components-x64\<名称>\，或使用官方的 .fb2k-component 文件），
 把 Hariiro 文件夹复制到 <profile>\foo_ui_panels-skins\，然后执行第 3 步。
 便携版的 <profile> 是 foobar2000.exe 旁边的 profile 文件夹，普通安装版是
@@ -46,10 +49,21 @@ foobar2000 的透明“玻璃”风格皮肤。
 回退：删除 <profile>\foo_ui_panels-skins\Hariiro，把 Hariiro.backup-<时间>
 改名回 Hariiro（如有需要，再还原 profile 备份）。
 
+歌词
+- 换歌时如果没有已保存的歌词，OpenLyrics 会自动上网搜索（QQ 音乐、网易云），并把带时间轴的
+  歌词存到 <profile>\lyrics。搜索时会把歌手、专辑和歌名发送给这些服务。不想要的话：
+  Preferences > Tools > OpenLyrics > Searching，取消勾选 “Automatically search remote
+  sources...”。
+- 如果装了 ESLyric，它只读取已保存的歌词并显示桌面歌词，它自己的在线来源默认关闭。
+- 如果 OpenLyrics 或 ESLyric 已有你自己的设置，安装程序会先问一次再替换（整份替换，包括
+  字体和颜色；旧文件会备份）。只想改需要的几项，就选择不替换，再照
+  Hariiro-lyric-settings.txt 设置（安装后的皮肤文件夹里也有）。
+
 切换语言
 - 点击菜单按钮 ☰（右上角，窗口按钮旁边）> 皮肤语言，选择 English、Español、
   Português、简体中文、繁體中文、日本語、Français、Deutsch 或 Русский。
-  “跟随系统（默认）”使用 Windows 的显示语言。
+  “跟随系统（默认）”使用 Windows 的显示语言
+  （由安装程序记下；手动安装时界面为英语）。
 - 切换立即生效，作用于 Hariiro 的所有标签、提示和菜单，重启后保留。
 - 属于 foobar2000、Panels UI 或 ESLyric 的菜单（foobar2000 菜单栏、中间列表菜单里的
   曲目命令、首选项）沿用 foobar2000 自身的语言。
@@ -97,12 +111,14 @@ foobar2000 的透明“玻璃”风格皮肤。
 - 顶部卡片显示正在播放的曲目：封面、标题、艺术家、专辑。
 - 歌词：当前行高亮。上下拖动歌词后松开（或直接点击某一行）即可跳到该处；
   无时间轴的歌词可用滚轮滚动。右键：歌词提前 / 延后 0.5 秒（仅当前曲目）、重置歌词
-  偏移、重新加载、打开歌词文件所在位置、选择歌词来源以及 ESLyric 相关命令（其中
-  “打开设置”会打开 foobar2000 首选项，停在上次看过的页面）。歌词来源默认“跟随
-  ESLyric 设置”：按 ESLyric 的歌词来源顺序读取（跳过未勾选的），使用它的标签名、
-  保存位置和文件名，同时也查找曲目所在文件夹。也可以改为标签、ESLyric 目录、曲目
-  所在文件夹或指定文件夹。指定文件夹可以写成 %fb2k_profile_path%\lyrics 或
-  %fb2k_path%\lyrics，移动 foobar2000 后仍然有效；位于 foobar2000 内的文件夹会
+  偏移、重新加载、打开歌词文件所在位置（歌词来自文件时）以及 ESLyric 相关命令（其中
+  “打开设置”会打开 foobar2000 首选项，停在上次看过的页面）。歌词跟随
+  ESLyric 的设置：按 ESLyric 的歌词来源顺序读取，使用它的标签名、保存位置和文件名，
+  同时也查找曲目所在文件夹。都找不到时，再查找 ESLyric 里未勾选的来源、
+  profile\lyrics（OpenLyrics 的文件夹）和指定文件夹。没有歌词时，会为已安装的
+  搜索工具（ESLyric、OpenLyrics）各显示一个按钮。歌词在其他文件夹时，在没有歌词的曲目上
+  右键选择“指定歌词目录”；清空输入框即可取消。指定文件夹可以写成
+  %fb2k_profile_path%\lyrics 或 %fb2k_path%\lyrics，移动 foobar2000 后仍然有效；位于 foobar2000 内的文件夹会
   自动这样保存。
 - QUEUE（右下角）在歌词位置显示播放队列。把一行拖到另一行上可调整顺序，拖到垃圾桶
   上可移除；队列右上角的按钮清空队列；右键可选 上移 / 下移 / 从队列移除 /
@@ -142,7 +158,7 @@ foobar2000 的透明“玻璃”风格皮肤。
 - 收藏：曲目或正在播放卡片上的心形按钮。
 - 播放队列面板：拖动排序、拖到垃圾桶移除、清空，拖入曲目或文件即可加入队列。
 - 正在播放卡片：封面、标题、艺术家、专辑、年份、流派和格式。
-- 歌词：支持带时间轴和纯文本歌词，来源可以是 ESLyric 保存的文件、曲目所在文件夹、
+- 歌词：支持带时间轴和纯文本歌词，来源可以是 OpenLyrics 或 ESLyric 保存的文件、曲目所在文件夹、
   指定文件夹或标签；拖动跳转到某一行；按曲目提前或延后 0.5 秒；开关 ESLyric 桌面
   歌词（Desk）。
 - 底栏：播放顺序、前进 / 后退 5 秒、上一首、播放 / 暂停、下一首、输出设备、进度条
@@ -161,14 +177,14 @@ foobar2000 的透明“玻璃”风格皮肤。
   Deutsch、Русский（菜单 ☰ → 皮肤语言）。
 - 显示或隐藏 Windows 标题栏和 foobar2000 菜单栏（菜单 ☰）。
 - 播放音乐时 CPU 和内存占用低。
-- 安装程序，附带 Panels UI (reborn) 和 JS Panel。
+- 安装程序，附带 Panels UI (reborn)、JS Panel 和 OpenLyrics。
 
 已知限制
 - 流媒体链接：网易云音乐和 QQ 音乐没有公开的搜索接口，皮肤使用的是它们网页自己用的
   搜索接口，以后可能变化或被限制；YouTube Music 同样如此。Apple Music 使用 Apple 公开的
   iTunes 搜索接口。Spotify 和 Amazon Music 搜索需要登录，所以只提供搜索结果链接。
-- 无法嵌入 ESLyric 自己的面板；皮肤显示的是 ESLyric 已保存的歌词（或标签中的歌词）。
-  在线搜索仍在 ESLyric 中进行。在 ESLyric 搜索窗口里选的歌词，要等 ESLyric 保存后才会
+- 无法嵌入 ESLyric 自己的面板；皮肤显示的是已保存的歌词（或标签中的歌词）。
+  在线搜索由 OpenLyrics 和 ESLyric 进行。在 ESLyric 搜索窗口里选的歌词，要等 ESLyric 保存后才会
   显示（请把 ESLyric 设为自动保存歌词）。皮肤会读取 ESLyric 的保存位置和文件名设置；
   一首歌有多个歌词文件时显示最新保存的那个。
 - 浅色界面需要色调文件夹里有 light\ 子文件夹（自带的色调都有；可用

@@ -120,18 +120,11 @@ export function lyricFiles(f, tools) {
   const sep = Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/')), dot = p.lastIndexOf('.');
   const stem = dot > sep ? p.slice(0, dot) : p, folder = p.slice(0, sep + 1);
   const own = [];
-  // Each name as the tags give it, spaces at its ends (also full-width ones) included, then without them.
-  const add = (folder, names) => { for (const n of new Set(names)) if (n) own.push(folder + '\\' + n + '.lrc', folder + '\\' + n + '.txt'); };
-  const dir = trimDir(f.eslDir), parts = norm(f.eslName).split('\\');
-  if (isFolder(dir) && norm(f.eslName).trim()) {
-    add(dir, [parts.map(v => v.replace(/[<>:"/|?*\x00-\x1f]/g, '_')), parts.map(safeFileName)].map(v => v.filter(Boolean).join('\\')));
-  }
+  const add = (folder, names) => { for (const n of names) own.push(folder + '\\' + n + '.lrc', folder + '\\' + n + '.txt'); };
+  const dir = trimDir(f.eslDir);
+  if (isFolder(dir)) add(dir, tools.ownNames(f.eslName));
   const eslyric = new Set(own).size;
-  // OpenLyrics' default save location: %profile%\lyrics\$replace([%artist% - ][%title%],/,-,\,-,<,-,>,-,:,-,",-,|,-,?,-,*,-)
-  if (norm(f.title).trim()) {
-    add('%profile%\\lyrics', [v => v, v => v.trim()].map(fit => ((norm(f.artist).trim() ? fit(norm(f.artist)) + ' - ' : '') + fit(norm(f.title)))
-      .replace(/[/\\<>:"|?*]/g, '-').replace(/[\x00-\x1f]/g, '_')));
-  }
+  add('%profile%\\lyrics', tools.openLyricsNames(f.artist, f.title));
   const sidecars = [stem + '.lrc', stem + '.txt', p + '.lrc', folder + 'lyrics.lrc', folder + 'lyrics.txt'];
   const more = allNames(f, tools).flatMap(n => [folder + n + '.lrc', folder + n + '.txt']);
   const files = [...new Set([...own, ...sidecars, ...more])].slice(0, 200);

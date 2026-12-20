@@ -16,15 +16,15 @@ export async function settingsItems(app) {
   const [tree] = await Promise.all([api.mainMenu().catch(e => { report(e); return []; }), look.scan().catch(report)]);
   const tools = TOOL_COMMANDS.filter(p => p !== 'File/Preferences').map(p => findCommand(tree, p)).filter(Boolean);
   const accent = look.accent().toLowerCase(), wall = look.wallpaper().toLowerCase(), mode = look.mode(), lang = I18n.mode();
-  const SEP = { sep: true };
+  const SEP = { sep: true }, openFolder = kind => ({ label: t('webOpenFolder'), run: () => look.openFolder(kind).catch(report) });
   return [
     { label: t('preferences'), run: () => api.preferences().catch(report) },
     ...(tree.length ? [{ label: t('foobarMenu'), items: mainMenuItems(tree, c => api.runMain(c).catch(report)) }] : []),
     ...tools.map(c => ({ label: c.path.replace(/^View\//, '').replace('/', ': '), checked: !!c.checked, run: () => api.run(c.path).catch(report) })),
     SEP,
     { label: t('language'), items: LANGUAGES.map(l => ({ label: l === 'auto' ? t('auto') : I18n.nativeName(l), checked: lang === l, run: () => app.setLanguage(l) })) },
-    { label: t('theme'), items: [...look.accents.map(a => ({ label: a.label, checked: a.id.toLowerCase() === accent, run: () => look.setAccent(a.id).catch(report) })), SEP, { label: t('themeHint'), disabled: true }] },
-    { label: t('wallpaper'), items: [...look.wallpapers.map(f => ({ label: f.replace(/^wallpapers\//, '').replace(/\.[^.]+$/, ''), checked: f.toLowerCase() === wall, run: () => look.setWallpaper(f).catch(report) })), SEP, { label: t('wallpaperHint'), disabled: true }] },
+    { label: t('theme'), items: [...look.accents.map(a => ({ label: a.label, checked: a.id.toLowerCase() === accent, run: () => look.setAccent(a.id).catch(report) })), SEP, { label: t('themeHint'), disabled: true }, openFolder('controls')] },
+    { label: t('wallpaper'), items: [...look.wallpapers.map(f => ({ label: f.replace(/^wallpapers\//, '').replace(/\.[^.]+$/, ''), checked: f.toLowerCase() === wall, run: () => look.setWallpaper(f).catch(report) })), SEP, { label: t('wallpaperHint'), disabled: true }, openFolder('wallpapers')] },
     { label: t('tone'), items: TONE_MODES.map(m => ({ label: t(TONE_KEYS[m]), checked: mode === m, run: () => look.setMode(m).catch(report) })) },
     SEP,
     { label: t('githubReleases'), run: () => api.openUrl(RELEASES_URL).catch(report) },

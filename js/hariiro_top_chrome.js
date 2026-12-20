@@ -175,6 +175,15 @@ function openPage(url){
  try{fb.ShowPopupMessage(url,'Hariiro');}catch(e){}
  return false;
 }
+// Round 45: images\controls / images\wallpapers in Explorer, with the one in use selected (that opens the folder itself).
+function openSkinFolder(kind){
+ try{
+  const skin=skinFolder();if(!skin)return false;
+  const args='/select,"'+skin+'images'+BS+(kind==='controls'?'controls'+BS+HariiroTheme.selected():currentWallpaper().split('/').join(BS))+'"';
+  if(typeof utils.Run==='function')return utils.Run('explorer.exe',args)!==false;
+  new ActiveXObject('WScript.Shell').Run('explorer.exe '+args,1,false);return true;
+ }catch(e){console.log('Hariiro folder: '+String(e));return false;}
+}
 // Round 38: foobar2000's own menus as a submenu of ☰, level by level as in the menu bar. Names as in
 // foobar2000's menu bar (English); each menu gets its own id range (1000, 2000, ...).
 const MAIN_MENUS=['File','Edit','View','Playback','Library','Help'];
@@ -223,6 +232,7 @@ function settingsMenu(x,y){
   colors.AppendMenuItem(0,230+i,(activeHue===colours[i].id.toLowerCase()?'✓ ':'   ')+colours[i].label);
  colors.AppendMenuSeparator();
  colors.AppendMenuItem(1,290,T('themeHint')); // MF_GRAYED: a hint, not a command
+ colors.AppendMenuItem(0,291,T('openFolder'));
  colors.AppendTo(menu,0,T('theme'));
  const wallpapers=wallpaperChoices();
  ensureWallpaper(wallpapers); // files may have been deleted while foobar2000 runs
@@ -231,6 +241,7 @@ function settingsMenu(x,y){
   walls.AppendMenuItem(0,300+i,(wallNow===wallpapers[i].file.toLowerCase()?'✓ ':'   ')+wallpapers[i].label);
  if(wallpapers.length)walls.AppendMenuSeparator();
  walls.AppendMenuItem(1,299,T('wallpaperHint')); // MF_GRAYED: a hint, not a command
+ walls.AppendMenuItem(0,298,T('openFolder'));
  walls.AppendTo(menu,0,T('wallpaper'));
  const tones=window.CreatePopupMenu(),mode=toneMode(),toneKeys={auto:'toneAuto',dark:'toneDark',light:'toneLight'};
  for(let i=0;i<TONE_MODES.length;i++)tones.AppendMenuItem(0,400+i,(mode===TONE_MODES[i]?'✓ ':'   ')+T(toneKeys[TONE_MODES[i]]));
@@ -245,6 +256,8 @@ function settingsMenu(x,y){
  else if(cmd===14)runAction('MENU');
  else if(cmd===15)openPage(RELEASES_URL);
  else if(cmd===16)openPage(SUPPORT_URL);
+ else if(cmd===291)openSkinFolder('controls');
+ else if(cmd===298)openSkinFolder('wallpapers');
  else if(cmd>=1000&&runMainMenu(mainMenus,cmd)){}
  else if(cmd>=200&&cmd<200+langs.length){HariiroI18n.change(langs[cmd-200]);publishLanguage();}
  else if(cmd>=400&&cmd<400+TONE_MODES.length)setToneMode(TONE_MODES[cmd-400]); // after the 60 wallpaper ids

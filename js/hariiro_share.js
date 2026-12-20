@@ -109,7 +109,7 @@ function share(withLink){
  if(busy)return Promise.resolve(false);
  const meta=trackOf(h);
  let cover=null;
- try{cover=utils.GetAlbumArtV2(h,0)||null;}catch(e){cover=null;}
+ try{cover=HariiroShared.coverArt(h);}catch(e){cover=null;}
  const finish=link=>{
   const text=link?[meta.title,meta.artist].filter(Boolean).join(' - ')+'\r\n'+link.url:'';
   const ok=savePicture(meta,cover,link?{label:CARD_LABEL[link.platform]||T(SOURCE_KEYS[link.platform]),text:HariiroShareLinks.display(link.url)}:null,text);

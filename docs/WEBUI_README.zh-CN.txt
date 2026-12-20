@@ -1,4 +1,4 @@
-Hariiro Web UI — 测试版 1（2026-12-19）
+Hariiro Web UI — 测试版 2（2026-12-20）
 
 把 Hariiro 做成铺满 foobar2000 窗口的网页，由 JS Panel 的 “Web UI (JS Panel)” 运行。
 这是测试版。压缩包里也有经典版 Hariiro（Panels UI 皮肤，稳定版），安装时会问你要哪一种。
@@ -7,7 +7,6 @@ Hariiro Web UI — 测试版 1（2026-12-19）
 为什么推荐 Web UI（同一台电脑，播放时显示歌词和频谱）
 + CPU：约占一个核心的 10%，经典版 27%
 + 长列表快速滚动：每秒 144 帧，经典版约 28 帧
-+ 自动上网查找歌词（自带 OpenLyrics）
 这些情况请继续用经典版
 - 想少占内存：经典版 106 MB，Web UI 140 MB，连续播放 3 小时的测试中慢慢升到 230 MB
 - 需要把列表里的歌曲拖到其他程序
@@ -43,8 +42,9 @@ Hariiro Web UI — 测试版 1（2026-12-19）
   “Automatically search remote sources...”。
 - ESLyric 只读取已保存的歌词并显示桌面歌词，它自己的在线来源默认关闭。需要时可在
   Preferences > Tools > ESLyric > Lyric Options > Lyric Sources 里打开。
-- 以上只是全新安装时的默认设置。如果你已经在用 OpenLyrics 或 ESLyric，安装程序不会改动
-  你的设置，可以按上面的位置自行调整。
+- 如果你已经在用 OpenLyrics 或 ESLyric，安装程序会先问一次再替换它们的设置（整份替换，包括字体和
+  颜色；旧文件会备份）。只想改需要的几项，就选择不替换，再照 Hariiro-lyric-settings.txt 设置
+  （在 ZIP 和 <profile>\webview-ui\hariiro 里）。
 
 已知限制
 - 不能把列表里的歌曲拖到其他程序。

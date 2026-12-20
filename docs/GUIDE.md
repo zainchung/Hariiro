@@ -34,7 +34,7 @@ track to the clipboard, ready to paste into a chat, with a streaming link if you
 **5. Lyrics or queue.** The **QUEUE** switch at the bottom right changes between them.
 - Lyrics: click a line, or drag the lyrics, to jump there. If the timing is off, right-click to
   move the lyrics 0.5 s earlier or later; the setting is kept for that track. Lyrics come from
-  files ESLyric has saved, the track's folder, a folder you choose, or the tags.
+  files OpenLyrics or ESLyric has saved, the track's folder, a folder you choose, or the tags.
 - Queue: drag a row to reorder it, or onto the bin to remove it.
 
 **6. Bottom bar.** Playback order, 5 seconds back and forward, previous, play / pause, next, output
@@ -69,9 +69,16 @@ Right-click the lyrics panel for the rest:
 - open ESLyric's lyric search window, or request lyrics in the background;
 - reload ESLyric's lyric display;
 - open the foobar2000 preferences, where ESLyric has its page;
-- read lyrics from where ESLyric saves them (**Follow ESLyric settings**, the default).
+- open the folder of the lyric file, if the lyrics come from a file;
+- choose a folder of your own for lyrics (**Specify lyric folder**), if none were found.
 
-Lyrics you find appear in Hariiro's panel once ESLyric has saved them. The look of the desktop lyrics
+Hariiro reads lyrics from where ESLyric saves them, then from the other usual places and your folder.
+
+OpenLyrics, which the installer adds, looks for missing lyrics online when a track starts and saves
+synced ones (it sends the track's artist, album and title). To turn that off: Preferences > Tools >
+OpenLyrics > Searching.
+
+Lyrics you find appear in Hariiro's panel once they have been saved. The look of the desktop lyrics
 is set in ESLyric, and its own panel cannot be embedded in Hariiro.
 
 ## Shortcuts and multi-select

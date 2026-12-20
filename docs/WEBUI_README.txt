@@ -1,4 +1,4 @@
-Hariiro Web UI — beta 1 (2026-12-19)
+Hariiro Web UI — beta 2 (2026-12-20)
 
 Hariiro as a web page that fills foobar2000's window, run by JS Panel's "Web UI (JS Panel)".
 This is a test version. The ZIP also has the classic Hariiro (Panels UI skin, stable): the installer
@@ -7,7 +7,6 @@ asks which one you want. The classic skin is described in Hariiro-README.txt.
 Why we recommend the Web UI (measured on one PC, playing with lyrics and spectrum)
 + CPU: about 10 % of one core; the classic skin 27 %
 + Fast scrolling in a long list: 144 frames a second; the classic skin about 28
-+ Lyrics are looked up online by themselves (OpenLyrics is included)
 Stay with the classic skin if you want
 - less memory: 106 MB instead of 140 MB; in a 3-hour test the Web UI rose slowly to 230 MB
 - to drag tracks from the list into other programs
@@ -43,8 +42,9 @@ Lyrics
   OpenLyrics > Searching, untick "Automatically search remote sources...".
 - ESLyric then only reads the saved lyrics and shows its desktop lyrics; its own online sources are
   off. Preferences > Tools > ESLyric > Lyric Options > Lyric Sources turns them on.
-- These are the settings of a new installation only. If you already use OpenLyrics or ESLyric, the
-  installer leaves your settings alone; set them as above if you like.
+- If you already use OpenLyrics or ESLyric, the installer asks once before it replaces their settings
+  (all of them, their fonts and colours too; the old file is kept). To change only what is needed, say no
+  and see Hariiro-lyric-settings.txt (in the ZIP and in <profile>\webview-ui\hariiro).
 
 Known limits
 - Tracks cannot be dragged from the list into other programs.

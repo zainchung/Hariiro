@@ -1,4 +1,4 @@
-Hariiro — version 1.0.4 (2026-12-15) — 日本語の説明
+Hariiro — version 1.0.5 (2026-12-20) — 日本語の説明
 
 foobar2000 用の透明な「ガラス」スキンです。
 
@@ -9,39 +9,42 @@ foobar2000 用の透明な「ガラス」スキンです。
 - foobar2000 v2、64 ビット（2.26.3 で確認）。通常インストール版・ポータブル版のどちらでも可：
   https://www.foobar2000.org/（同梱していません。ライセンス上、再配布できるのは
   改変していないインストーラーだけです）
-- Panels UI (reborn) 1.31.0 と JS Panel (foo_js_panel) 1.17.3：components\ に同梱
+- Panels UI (reborn) 1.31.0、JS Panel (foo_js_panel) 1.17.3、OpenLyrics 1.14：components\ に同梱
   （MIT ライセンス、THIRD-PARTY-NOTICES.txt を参照）。インストーラーが追加します
-- 任意：ESLyric (x64)。歌詞のダウンロードとデスクトップ歌詞に使います。作者が再配布の
+- 任意：ESLyric (x64)。デスクトップ歌詞と歌詞検索に使います。作者が再配布の
   ライセンスを示していないため ZIP には含めていません。インストーラーが公式リリース
   ページ github.com/ESLyric/release からダウンロードするか尋ねます
 
 ZIP の中身
 - Hariiro\                 スキンフォルダー
 - Install-Hariiro.cmd      インストーラー（処理は Install-Hariiro.ps1 が行います）
-- components\              Panels UI (reborn) と JS Panel、およびそのライセンス
+- components\              Panels UI (reborn)、JS Panel、OpenLyrics、およびそのライセンス
+- defaults\                歌詞の設定（OpenLyrics や ESLyric にまだ設定がないときだけ使用）
+- Hariiro-lyric-settings.txt  同じ設定を手動で行うための説明
 - preview\                 スクリーンショット
 
 インストール
 1. foobar2000 をインストールして一度起動します。（すでに foobar2000 を使っている
    場合は、先に profile、特に playlists-v2.0 フォルダーをバックアップしてください。）
 2. ZIP 全体を任意のフォルダーに展開し、Install-Hariiro.cmd をダブルクリックします。
-   foobar2000 を見つけ、終了する前に確認し、Panels UI (reborn) と JS Panel が
-   まだないか古ければ追加・更新し（古い DLL はバックアップとして残します）、
+   foobar2000 を見つけ、終了する前に確認し、Panels UI (reborn)、JS Panel、
+   OpenLyrics がなければ追加し、Panels UI と JS Panel は古ければ更新し（古い DLL は
+   バックアップとして残します）、
    ESLyric がなければダウンロードするか尋ね、Hariiro\ を
    <profile>\foo_ui_panels-skins\Hariiro にコピーして（既存の Hariiro フォルダーは
    先に Hariiro.backup-<日時> としてコピーします）、foobar2000 を起動します。
-   foobar2000 の設定やプレイリストは一切変更しません。
+   歌詞の設定（下の「歌詞」を参照）を除き、foobar2000 の設定やプレイリストは変更しません。
    foobar2000 が特殊な場所にある場合：先に foobar2000 を起動してからインストーラーを
    実行するか、次を実行します：
    powershell -ExecutionPolicy Bypass -File Install-Hariiro.ps1 -FoobarDir "<フォルダー>"
    -ESLyric を付けると確認なしで ESLyric をダウンロードし、-NoESLyric で省略します。
 3. コンポーネント追加後の初回起動では、2 回クリックします：
    a. 「New user interface module(s) found」で「Panels UI (reborn)」を選び、OK。
-   b. Panels UI は最初に独自のレイアウトウィザードを開きます。メニューの
+   b. Panels UI は最初に独自のレイアウトウィザードを開くので、「閉じる」をクリックします。メニューの
       View > Panels UI > スキン（英語表示では Skins、最後の項目）> Hariiro を選びます。foobar2000 は
       この選択を記憶します。
 
-手動インストール（インストーラーを使わない場合）：2 つのコンポーネントを入れ
+手動インストール（インストーラーを使わない場合）：3 つのコンポーネントを入れ
 （components\<名前>\<名前>.dll を <profile>\user-components-x64\<名前>\ にコピーするか、
 公式の .fb2k-component ファイルを使います）、Hariiro フォルダーを
 <profile>\foo_ui_panels-skins\ にコピーしてから手順 3 を行います。<profile> は
@@ -51,10 +54,23 @@ ZIP の中身
 元に戻す：<profile>\foo_ui_panels-skins\Hariiro を削除し、Hariiro.backup-<日時> の
 名前を Hariiro に戻します（必要なら profile のバックアップも戻します）。
 
+歌詞
+- 曲が始まったとき、保存済みの歌詞がなければ、OpenLyrics がオンライン（QQ Music、NetEase）で
+  検索し、同期歌詞を <profile>\lyrics に保存します。検索のためにアーティスト、アルバム、曲名が
+  これらのサービスに送信されます。無効にするには：Preferences > Tools > OpenLyrics > Searching の
+  「Automatically search remote sources...」のチェックを外します。
+- ESLyric がある場合は、保存済みの歌詞を読み、デスクトップ歌詞を表示するだけです。ESLyric 自身の
+  オンライン検索は無効になっています。
+- すでに OpenLyrics や ESLyric に独自の設定がある場合は、置き換える前にインストーラーが一度確認
+  します（フォントや色も含めてすべて置き換わり、古いファイルは残ります）。必要な項目だけ変えたい
+  ときは置き換えずに、Hariiro-lyric-settings.txt（インストール後のスキンフォルダーにもあります）を
+  ご覧ください。
+
 言語の切り替え
 - メニューボタン ☰（右上、ウィンドウボタンの隣）> スキンの言語 から、English、
   Español、Português、简体中文、繁體中文、日本語、Français、Deutsch、Русский を
-  選びます。「システムに合わせる（既定）」は Windows の表示言語を使います。
+  選びます。「システムに合わせる（既定）」は Windows の表示言語を使います
+  （インストーラーが記録します。手動インストールでは英語になります）。
 - 変更はすぐに Hariiro のすべてのラベル、通知、メニューに反映され、再起動後も
   保持されます。
 - foobar2000、Panels UI、ESLyric 自身のメニュー（foobar2000 のメニューバー、中央
@@ -109,11 +125,15 @@ ZIP の中身
 - 歌詞：現在の行が強調されます。歌詞を上下にドラッグして離す（または行をクリック
   する）とその位置へ移動します。時間情報のない歌詞はホイールでスクロール。
   右クリック：この曲だけ歌詞を 0.5 秒早く / 遅く、歌詞のずれをリセット、再読み込み、
-  歌詞ファイルの場所を開く、歌詞の読み込み元の選択、ESLyric のコマンド（「設定を
-  開く」は foobar2000 の設定画面を前回のページで開きます）。読み込み元は既定で
-  「ESLyric の設定に従う」：ESLyric の歌詞ソースの順序で読み込み（チェックのない
-  ものは飛ばす）、そのタグ名・保存場所・ファイル名を使い、曲のフォルダーも探します。
-  タグ、ESLyric のフォルダー、曲のフォルダー、指定したフォルダーにも切り替えられます。
+  歌詞ファイルの場所を開く（ファイルの歌詞のみ）、ESLyric のコマンド（「設定を
+  開く」は foobar2000 の設定画面を前回のページで開きます）。歌詞は ESLyric の
+  設定に従って読み込みます：ESLyric の歌詞ソースの順序で読み込み、その
+  タグ名・保存場所・ファイル名を使い、曲のフォルダーも探します。見つからないときは、
+  チェックのないソース、profile\lyrics（OpenLyrics のフォルダー）、指定したフォルダーも
+  探します。歌詞がないときは、インストール済みの検索（ESLyric、OpenLyrics）のボタンを
+  表示します。
+  別のフォルダーにある歌詞は、歌詞のない曲で右クリック →「歌詞フォルダーを指定」。
+  入力欄を空にすると解除します。
   指定するフォルダーは %fb2k_profile_path%\lyrics や %fb2k_path%\lyrics とも書け、
   foobar2000 を移動しても有効です（foobar2000 内のフォルダーは自動でこの形に保存）。
 - QUEUE（右下）で歌詞の位置に再生キューを表示します。行を別の行へドラッグして並べ
@@ -164,7 +184,7 @@ ZIP の中身
 - 再生キューパネル：ドラッグで並べ替え、ゴミ箱で削除、クリア、曲やファイルの
   ドロップで追加。
 - 再生中カード：ジャケット、タイトル、アーティスト、アルバム、年、ジャンル、形式。
-- 歌詞：同期歌詞と通常の歌詞。ESLyric が保存したファイル、曲のフォルダー、指定した
+- 歌詞：同期歌詞と通常の歌詞。OpenLyrics や ESLyric が保存したファイル、曲のフォルダー、指定した
   フォルダー、タグから読み込みます。ドラッグで行へ移動、曲ごとに 0.5 秒早く / 遅く、
   ESLyric のデスクトップ歌詞のオン / オフ（Desk）。
 - 下部バー：再生順、5 秒戻る / 進む、前の曲、再生 / 一時停止、次の曲、出力デバイス、
@@ -183,7 +203,7 @@ ZIP の中身
   Deutsch、Русский（メニュー ☰ → スキンの言語）。
 - Windows タイトルバーと foobar2000 メニューバーの表示 / 非表示（メニュー ☰）。
 - 再生中の CPU とメモリの使用量が少ない。
-- Panels UI (reborn) と JS Panel を同梱したインストーラー。
+- Panels UI (reborn)、JS Panel、OpenLyrics を同梱したインストーラー。
 
 既知の制限
 - ストリーミングのリンク：NetEase Cloud Music と QQ Music には公開の検索 API がなく、
@@ -191,8 +211,8 @@ ZIP の中身
   ことがあります。YouTube Music も同様です。Apple Music は Apple の公開 iTunes Search
   API を使います。Spotify と Amazon Music は検索にサインインが必要なため、検索結果への
   リンクのみです。
-- ESLyric 自身のパネルは埋め込めません。スキンは ESLyric が保存した歌詞（またはタグの
-  歌詞）を表示します。オンライン検索は ESLyric で行います。ESLyric の検索ウィンドウで
+- ESLyric 自身のパネルは埋め込めません。スキンは保存済みの歌詞（またはタグの
+  歌詞）を表示します。オンライン検索は OpenLyrics と ESLyric が行います。ESLyric の検索ウィンドウで
   選んだ歌詞は、ESLyric が保存してから表示されます（ESLyric で歌詞の自動保存を有効に
   してください）。スキンは ESLyric の保存場所とファイル名の設定を読み取ります。1 曲に
   複数の歌詞ファイルがあるときは、最後に保存されたものを表示します。

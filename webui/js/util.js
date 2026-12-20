@@ -16,6 +16,7 @@ export const HEADINGS = {
   webManualSearch: ['Search manually', '手动搜索', '手動搜尋', '手動で検索', 'Buscar manualmente', 'Pesquisar manualmente', 'Rechercher manuellement', 'Manuell suchen', 'Искать вручную'],
   webOpenLyricsSearch: ['OpenLyrics: Search for lyrics (manually)…', 'OpenLyrics：手动搜索歌词…', 'OpenLyrics：手動搜尋歌詞…', 'OpenLyrics：歌詞を手動で検索…', 'OpenLyrics: buscar letra (manual)…', 'OpenLyrics: pesquisar letra (manual)…', 'OpenLyrics : rechercher les paroles (manuel)…', 'OpenLyrics: Songtext manuell suchen…', 'OpenLyrics: найти текст вручную…'],
   webMiniBack: ['Full window', '完整窗口', '完整視窗', 'フルウィンドウ', 'Ventana completa', 'Janela completa', 'Fenêtre complète', 'Volles Fenster', 'Полное окно'],
+  webOpenFolder: ['Open this folder', '打开此文件夹', '開啟此資料夾', 'このフォルダーを開く', 'Abrir esta carpeta', 'Abrir esta pasta', 'Ouvrir ce dossier', 'Diesen Ordner öffnen', 'Открыть эту папку'],
   webStopped: ['Stopped', '已停止', '已停止', '停止中', 'Detenido', 'Parado', 'Arrêté', 'Gestoppt', 'Остановлено'],
 };
 export const t = key => HEADINGS[key]?.[Math.max(0, LANGS.indexOf(window.HariiroI18n.current()))] ?? window.HariiroI18n.t(key);

@@ -57,7 +57,6 @@ var HariiroI18n=(function(){
   ['notPlaying','Not playing','未播放','未播放','再生していません'],
   ['noLyrics','No lyrics found','未找到歌词','找不到歌詞','歌詞が見つかりません'],
   ['lyricsNoPlaying','No track is playing','当前没有播放曲目','目前沒有播放曲目','再生している曲がありません'],
-  ['lyricsNoTags','No embedded lyrics in tags','标签中未找到歌词','標籤中找不到歌詞','タグに保存された歌詞が見つかりません'],
   ['lyricsNoLocal','No local lyrics found','未找到本地歌词','找不到本機歌詞','ローカル歌詞が見つかりません'],
   ['lyricsReadError','Could not read saved lyrics','无法读取已保存的歌词','無法讀取已儲存歌詞','保存済み歌詞を読み込めません'],
   ['saveESLyric','Save lyrics using ESLyric','请使用 ESLyric 保存歌词','請使用 ESLyric 儲存歌詞','ESLyric で歌詞を保存してください'],
@@ -71,12 +70,7 @@ var HariiroI18n=(function(){
   ['lyricRequest','ESLyric: Request lyrics in background','ESLyric：后台请求歌词','ESLyric：背景請求歌詞','ESLyric：バックグラウンドで歌詞を取得'],
   ['lyricRefresh','ESLyric: Reload lyric display','ESLyric：刷新歌词显示','ESLyric：重新整理歌詞顯示','ESLyric：歌詞表示を再読み込み'],
   ['lyricRefreshConfig','ESLyric: Configure reload menu path...','ESLyric：设置刷新菜单路径…','ESLyric：設定重新整理選單路徑…','ESLyric：再読み込みメニューのパスを設定…'],
-  ['lyricFollowESLyric','Read lyrics: Follow ESLyric settings','读取歌词：跟随 ESLyric 设置','讀取歌詞：跟隨 ESLyric 設定','歌詞を読み込む：ESLyric の設定に従う'],
   ['lyricOpenESLyricSettings','ESLyric: Open settings...','ESLyric：打开设置…','ESLyric：開啟設定…','ESLyric：設定を開く…'],
-  ['lyricTags','Read lyrics: Tags','读取歌词：Tags','讀取歌詞：Tags','歌詞を読み込む：Tags'],
-  ['lyricConfig','Read lyrics: Configuration folder','读取歌词：配置目录','讀取歌詞：設定資料夾','歌詞を読み込む：設定フォルダー'],
-  ['lyricTrack','Read lyrics: Same folder as track','读取歌词：音轨所在文件夹','讀取歌詞：音軌所在資料夾','歌詞を読み込む：曲のフォルダー'],
-  ['lyricBrowse','Read lyrics: Specify folder...','读取歌词：指定文件夹…','讀取歌詞：指定資料夾…','歌詞を読み込む：フォルダーを指定…'],
   ['deskToggle','Toggle ESLyric desktop lyrics','切换 ESLyric 桌面歌词','切換 ESLyric 桌面歌詞','ESLyric デスクトップ歌詞を切り替え'],
   ['deskRefresh','Refresh desktop-lyrics status','刷新桌面歌词状态','重新整理桌面歌詞狀態','デスクトップ歌詞の状態を更新'],
   ['deskConfigure','Configure ESLyric menu command...','配置 ESLyric 菜单命令…','設定 ESLyric 選單指令…','ESLyric メニューコマンドを設定…'],
@@ -133,8 +127,6 @@ var HariiroI18n=(function(){
   ["sortUnavailable", "Automatic sorting is unavailable", "自动排序不可用", "自動排序無法使用", "自動並び替えを使用できません"] ,
   ["viewSlotsFull", "All internal view slots are in use", "内部视图空间已满", "內部檢視空間已滿", "内部表示スロットがいっぱいです"] ,
   ["queueBufferFull", "Could not allocate queue buffer", "无法创建队列缓冲", "無法建立佇列緩衝", "キューバッファーを確保できません"] ,
-  ["lyricsMissing", "Lyrics file not found", "未找到歌词文件", "找不到歌詞檔案", "歌詞ファイルが見つかりません"] ,
-  ["lyricsEmbedded", "Lyrics are embedded in audio tags; there is no separate file", "歌词来自音频标签，没有单独文件", "歌詞位於音訊標籤內，沒有獨立檔案", "歌詞は音声タグ内にあり、別ファイルではありません"] ,
   ["lyricsPathInvalid", "Invalid lyric path; reload lyrics", "歌词路径无效，请重新加载", "歌詞路徑無效，請重新載入", "歌詞のパスが無効です。再読み込みしてください"] ,
   ["lyricsExplorerFailed", "Could not open lyric file location", "无法打开歌词所在位置", "無法開啟歌詞檔案位置", "歌詞ファイルの場所を開けません"] ,
   ["lyricsNoBackground", "Background lyric request is unavailable", "后台歌词请求不可用", "背景歌詞要求無法使用", "バックグラウンドで歌詞を取得できません"] ,
@@ -165,6 +157,10 @@ var HariiroI18n=(function(){
   ["themeHint", "Add a colour folder to images\\controls in the skin folder", "把色调文件夹放进皮肤目录的 images\\controls", "把色調資料夾放進皮膚資料夾的 images\\controls", "スキンフォルダーの images\\controls に色のフォルダーを追加"],
   ["wallpaper", "Wallpaper", "壁纸", "桌布", "壁紙"],
   ["wallpaperHint", "Add images to images\\wallpapers in the skin folder", "把图片放进皮肤目录的 images\\wallpapers", "把圖片放進皮膚資料夾的 images\\wallpapers", "スキンフォルダーの images\\wallpapers に画像を追加"],
+  // Round 45
+  ["openFolder", "Open this folder", "打开此文件夹", "開啟此資料夾", "このフォルダーを開く"],
+  ["manualSearch", "Search manually", "手动搜索", "手動搜尋", "手動で検索"],
+  ["openLyricsSearch", "OpenLyrics: Search for lyrics (manually)…", "OpenLyrics：手动搜索歌词…", "OpenLyrics：手動搜尋歌詞…", "OpenLyrics：歌詞を手動で検索…"],
   // Round 30: share button.
   ["shareImage", "Share picture (copy to clipboard)", "分享图片（复制到剪贴板）", "分享圖片（複製到剪貼簿）", "共有用の画像（クリップボードにコピー）"],
   ["shareWithLink", "Share picture with a streaming link", "分享图片并附带流媒体链接", "分享圖片並附上串流連結", "ストリーミングのリンク付きで共有"],
@@ -247,7 +243,6 @@ var HariiroI18n=(function(){
   notPlaying:["Sin reproducción", "Nada tocando", "Aucune lecture", "Keine Wiedergabe", "Ничего не играет"],
   noLyrics:["No se encontró la letra", "Letra não encontrada", "Paroles introuvables", "Kein Liedtext gefunden", "Текст не найден"],
   lyricsNoPlaying:["No se está reproduciendo nada", "Nenhuma faixa tocando", "Aucune piste en lecture", "Es wird nichts abgespielt", "Ничего не воспроизводится"],
-  lyricsNoTags:["No hay letra en las etiquetas", "Sem letra nas tags", "Pas de paroles dans les tags", "Kein Liedtext in den Tags", "В тегах нет текста"],
   lyricsNoLocal:["No hay letra local", "Nenhuma letra local", "Aucunes paroles locales", "Kein lokaler Liedtext", "Локальный текст не найден"],
   lyricsReadError:["No se pudo leer la letra guardada", "Não foi possível ler a letra salva", "Impossible de lire les paroles enregistrées", "Gespeicherter Liedtext nicht lesbar", "Не удалось прочитать сохранённый текст"],
   saveESLyric:["Guarda la letra con ESLyric", "Salve a letra com o ESLyric", "Enregistrez les paroles avec ESLyric", "Liedtext mit ESLyric speichern", "Сохраните текст через ESLyric"],
@@ -261,12 +256,7 @@ var HariiroI18n=(function(){
   lyricRequest:["ESLyric: pedir letra en segundo plano", "ESLyric: buscar letra em segundo plano", "ESLyric : demander les paroles en arrière-plan", "ESLyric: Liedtext im Hintergrund anfordern", "ESLyric: запросить текст в фоне"],
   lyricRefresh:["ESLyric: recargar la letra mostrada", "ESLyric: recarregar a letra exibida", "ESLyric : recharger l’affichage des paroles", "ESLyric: Anzeige neu laden", "ESLyric: обновить отображение текста"],
   lyricRefreshConfig:["ESLyric: ruta del menú de recarga…", "ESLyric: caminho do menu de recarga…", "ESLyric : chemin du menu de rechargement…", "ESLyric: Pfad des Neuladen-Menüs…", "ESLyric: путь меню обновления…"],
-  lyricFollowESLyric:["Leer letra: seguir los ajustes de ESLyric", "Ler letra: seguir as configurações do ESLyric", "Lire les paroles : suivre les réglages d'ESLyric", "Liedtext lesen: ESLyric-Einstellungen folgen", "Читать текст: как в настройках ESLyric"],
   lyricOpenESLyricSettings:["ESLyric: abrir ajustes...", "ESLyric: abrir configurações...", "ESLyric : ouvrir les réglages...", "ESLyric: Einstellungen öffnen...", "ESLyric: открыть настройки..."],
-  lyricTags:["Leer letra: etiquetas", "Ler letra: tags", "Lire les paroles : tags", "Liedtext lesen: Tags", "Читать текст: теги"],
-  lyricConfig:["Leer letra: carpeta de configuración", "Ler letra: pasta de configuração", "Lire les paroles : dossier de configuration", "Liedtext lesen: Konfigurationsordner", "Читать текст: папка настроек"],
-  lyricTrack:["Leer letra: carpeta de la pista", "Ler letra: pasta da faixa", "Lire les paroles : dossier de la piste", "Liedtext lesen: Ordner des Titels", "Читать текст: папка трека"],
-  lyricBrowse:["Leer letra: elegir carpeta…", "Ler letra: escolher pasta…", "Lire les paroles : choisir un dossier…", "Liedtext lesen: Ordner wählen…", "Читать текст: выбрать папку…"],
   deskToggle:["Activar/desactivar letra de escritorio de ESLyric", "Ativar/desativar letra na área de trabalho (ESLyric)", "Activer/désactiver les paroles bureau ESLyric", "ESLyric-Desktop-Liedtext ein/aus", "Вкл./выкл. текст на рабочем столе ESLyric"],
   deskRefresh:["Actualizar estado de la letra de escritorio", "Atualizar estado da letra na área de trabalho", "Actualiser l’état des paroles bureau", "Status des Desktop-Liedtexts aktualisieren", "Обновить состояние текста на рабочем столе"],
   deskConfigure:["Configurar comando de menú de ESLyric…", "Configurar comando de menu do ESLyric…", "Configurer la commande de menu ESLyric…", "ESLyric-Menübefehl festlegen…", "Настроить команду меню ESLyric…"],
@@ -323,8 +313,6 @@ var HariiroI18n=(function(){
   sortUnavailable:["La ordenación automática no está disponible", "Ordenação automática indisponível", "Tri automatique indisponible", "Automatische Sortierung nicht verfügbar", "Автосортировка недоступна"],
   viewSlotsFull:["Todas las listas internas están en uso", "Todos os espaços internos estão em uso", "Tous les emplacements internes sont utilisés", "Alle internen Ansichten belegt", "Все внутренние слоты заняты"],
   queueBufferFull:["No se pudo crear el búfer de la cola", "Não foi possível criar o buffer da fila", "Impossible de créer le tampon de la file", "Warteschlangen-Puffer nicht verfügbar", "Не удалось создать буфер очереди"],
-  lyricsMissing:["No se encontró el archivo de letra", "Arquivo de letra não encontrado", "Fichier de paroles introuvable", "Liedtextdatei nicht gefunden", "Файл текста не найден"],
-  lyricsEmbedded:["La letra está en las etiquetas del audio; no hay archivo aparte", "A letra está nas tags do áudio; não há arquivo separado", "Les paroles sont dans les tags audio ; pas de fichier séparé", "Liedtext steckt in den Tags; keine eigene Datei", "Текст хранится в тегах; отдельного файла нет"],
   lyricsPathInvalid:["Ruta de letra no válida; recarga la letra", "Caminho de letra inválido; recarregue a letra", "Chemin de paroles invalide ; rechargez les paroles", "Ungültiger Liedtextpfad; neu laden", "Неверный путь к тексту; перезагрузите текст"],
   lyricsExplorerFailed:["No se pudo abrir la ubicación de la letra", "Não foi possível abrir o local da letra", "Impossible d’ouvrir l’emplacement des paroles", "Speicherort konnte nicht geöffnet werden", "Не удалось открыть расположение текста"],
   lyricsNoBackground:["La petición de letra en segundo plano no está disponible", "Busca de letra em segundo plano indisponível", "Demande de paroles en arrière-plan indisponible", "Hintergrundanfrage nicht verfügbar", "Фоновый запрос текста недоступен"],
@@ -355,6 +343,9 @@ var HariiroI18n=(function(){
   themeHint:["Añade una carpeta de color a images\\controls en la carpeta de la skin","Adicione uma pasta de cor em images\\controls na pasta da skin","Ajoutez un dossier de couleur dans images\\controls du dossier du skin","Farbordner in images\\controls im Skin-Ordner ablegen","Добавьте папку цвета в images\\controls в папке оформления"],
   wallpaper:["Fondo", "Papel de parede", "Fond d’écran", "Hintergrundbild", "Обои"],
   wallpaperHint:["Añade imágenes a images\\wallpapers en la carpeta de la skin", "Adicione imagens em images\\wallpapers na pasta da skin", "Ajoutez des images dans images\\wallpapers du dossier du skin", "Bilder in images\\wallpapers im Skin-Ordner ablegen", "Добавьте изображения в images\\wallpapers в папке оформления"],
+  openFolder:["Abrir esta carpeta", "Abrir esta pasta", "Ouvrir ce dossier", "Diesen Ordner öffnen", "Открыть эту папку"],
+  manualSearch:["Buscar manualmente", "Pesquisar manualmente", "Rechercher manuellement", "Manuell suchen", "Искать вручную"],
+  openLyricsSearch:["OpenLyrics: buscar letra (manual)…","OpenLyrics: pesquisar letra (manual)…","OpenLyrics : rechercher les paroles (manuel)…","OpenLyrics: Songtext manuell suchen…","OpenLyrics: найти текст вручную…"],
   shareImage:["Compartir imagen (copiar al portapapeles)", "Compartilhar imagem (copiar para a área de transferência)", "Partager l’image (copier dans le presse-papiers)", "Bild teilen (in die Zwischenablage)", "Поделиться картинкой (в буфер обмена)"],
   shareWithLink:["Compartir imagen con enlace de streaming", "Compartilhar imagem com link de streaming", "Partager l’image avec un lien de streaming", "Bild mit Streaming-Link teilen", "Поделиться картинкой со ссылкой на стриминг"],
   shareLinkSource:["Enlace de streaming desde", "Link de streaming de", "Lien de streaming depuis", "Streaming-Link von", "Ссылка на стриминг из"],
@@ -394,9 +385,11 @@ var HariiroI18n=(function(){
   const base=l.split(/[-_]/)[0];return ['ja','en','es','pt','fr','de','ru'].includes(base)?base:'';}
  function current(){const v=value();if(dict[v])return v;
   // JS Panel's fallback Intl can return a hard-coded en-GB even on Japanese Windows.
-  try{const l=Intl.DateTimeFormat().resolvedOptions().locale;if(l&&String(l).toLowerCase()!=='en-gb')return normalize(l)||'ja';}catch(e){}
-  try{if(typeof navigator!=='undefined')return normalize(navigator.language)||'ja';}catch(e){}
-  return 'ja';
+  try{const l=Intl.DateTimeFormat().resolvedOptions().locale;if(l&&String(l).toLowerCase()!=='en-gb')return normalize(l)||'en';}catch(e){}
+  try{if(typeof navigator!=='undefined')return normalize(navigator.language)||'en';}catch(e){}
+  // Windows' display language as the installer noted it in the skin's ini.
+  try{return normalize(panelsui.GetVariable('hariiro.language.system',''))||'en';}catch(e){}
+  return 'en';
  }
  function t(key){const l=current();return dict[l]?.[key]||dict.en[key]||key;}
  function change(value){if(value!=='auto'&&!LANGS.includes(value))return;try{panelsui.SetVariable('hariiro.language',value);}catch(e){} }

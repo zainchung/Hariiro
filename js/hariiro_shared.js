@@ -35,6 +35,7 @@ var HariiroShared=(function(){
   menubarApplied:'hariiro.menubar.applied',
   windowSized:'hariiro.window.sized', // Round 43: '1' once the first window size was chosen (HariiroFirstSize)
   favoriteCurrent:'hariiro.favorite.current',
+  coverDisc:'hariiro.cover.disc', // Round 45: '1' while the playing file has a disc picture but no front cover (main.txt)
   shareLinkSource:'hariiro.share.link', // Round 34: ticked sources in priority order, 'netease,qq,-apple,...' ('-' = off); '' = default (older 'auto' / one source still read)
   wallpaper:'hariiro.wallpaper', // Round 19; also background.image_pvar in the ini
   resizing:'hariiro.resizing' // Round 31: '1' while the window border is dragged (main.txt hides the layout)
@@ -82,5 +83,10 @@ var HariiroShared=(function(){
    isViewName(name,LIST.sortedView)||isViewName(name,LIST.artistView)||
    name.indexOf(LIST.importStaging)===0;
  }
- return Object.freeze({PVAR,LIST,getOrigin,setOrigin,clearOriginIf,glassMarker,sidebarMarker,parseOrigin,isViewName,isReservedName});
+ // Round 45: many MP3s have their only picture tagged as the disc (ID3 type 6). Front cover, else that one, else
+ // foobar2000's own placeholder. Null when there is none.
+ function coverArt(handle){
+  return utils.GetAlbumArtV2(handle,0,false)||utils.GetAlbumArtV2(handle,2,false)||utils.GetAlbumArtV2(handle,0)||null;
+ }
+ return Object.freeze({coverArt,PVAR,LIST,getOrigin,setOrigin,clearOriginIf,glassMarker,sidebarMarker,parseOrigin,isViewName,isReservedName});
 })();

@@ -40,8 +40,9 @@ async function firstReadable(files) {
 async function fileFields(track, settings) {
   const loc = settings ? settings.location.replace(/%fb2k_profile_path%/gi, MARK) : '', name = settings?.filename || '';
   const f = (await api.format(track.handle, ['$if2(%title%,)', '$if2(%artist%,$if2(%album artist%,))', '[$meta(album)]',
-    '[$meta(album artist)]', '[$num(%tracknumber%,2)]', loc, name].join(SEP))).split(SEP);
-  return { path: track.absolutePath || track.handle, title: f[0], artist: f[1], album: f[2], albumArtist: f[3],
+    '[$meta(album artist)]', '[$num(%tracknumber%,2)]', loc, name, '%path%'].join(SEP))).split(SEP);
+  // %path%: the host's own is relative (file-relative://) when a portable foobar2000 and the music share a drive.
+  return { path: f[7] || track.absolutePath || track.handle, title: f[0], artist: f[1], album: f[2], albumArtist: f[3],
     track: f[4], eslDir: profileFolder(f[5], MARK), eslName: f[6] };
 }
 async function fromFiles(track, settings) {
@@ -96,6 +97,17 @@ export function lyricSearches(main, context) {
   return { eslyric: findCommand(main, ESLYRIC_SEARCH) ? ESLYRIC_SEARCH : null, openlyrics: ol && ol.enabled !== false ? ol.commandId : -1 };
 }
 const fingerprint = r => r.kind + '|' + (r.source || '') + '|' + r.lines.map(v => (v.time ?? '') + '~' + v.text + '~' + (v.karaoke || []).map(k => k.time + ':' + k.text).join('|')).join('\n');
+
+// ESLyric and OpenLyrics save without telling anyone. Each call compares the files' stamps with those before the last
+// search, and searches again when they differ: also the first time, as lyrics may have been saved since the page's own search.
+export function watchFiles(stampsOf, search) {
+  let seen = null;
+  return async () => {
+    const now = await stampsOf().catch(() => '');
+    if (now !== seen) await search();
+    seen = now;
+  };
+}
 
 export function mount(root, app) {
   root.innerHTML = `<div class="lines"><div class="roll"></div></div><div class="offset" hidden></div><div class="scrub" hidden></div>${CORNERS}`;
@@ -200,16 +212,11 @@ export function mount(root, app) {
   app.on('now', () => load(false).then(run));
   app.on('playback', run);
   addEventListener('resize', () => { if (rows.length) build(); });
-  // ESLyric saves without telling anyone. Every few seconds only its own file(s), the file in use and its
+  // Every few seconds only ESLyric's and OpenLyrics' own file(s), the file in use and its
   // settings are looked at; a change there means a full search again. Tags: on the host's metadb event.
-  let stamps = '';
   const stampsOf = async () => (await Promise.all([ESLYRIC_CFG, ...(state.watch || [])].map(p => api.fileInfo(p)))).map(i => i?.time ?? '-').join();
-  setInterval(async () => {
-    if (!app.now || document.hidden) return;
-    const now = await stampsOf().catch(() => '');
-    if (stamps && now !== stamps) await load(true);
-    stamps = await stampsOf().catch(() => '');
-  }, WATCH_MS);
+  const check = watchFiles(stampsOf, () => load(true));
+  setInterval(() => { if (app.now && !document.hidden) check(); }, WATCH_MS);
   app.on('tags', () => { if (app.now) load(true); });
   // Click a line to play from it, or drag the lyrics and release on a line (js/hariiro_lyrics.js).
   const cueAt = y => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(state.lines.length - 1, Math.round((focus ?? 0) + (y - r.top - box.clientHeight / 2) / lineH()))); };

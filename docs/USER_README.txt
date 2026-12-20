@@ -1,4 +1,4 @@
-Hariiro — version 1.0.4 (2026-12-15)
+Hariiro — version 1.0.5 (2026-12-20)
 
 A transparent "glass" skin for foobar2000.
 简体中文说明：Hariiro-README.zh-CN.txt　日本語の説明：Hariiro-README.ja.txt
@@ -10,37 +10,40 @@ Requirements
 - foobar2000 v2, 64-bit (tested with 2.26.3), standard or portable install:
   https://www.foobar2000.org/ (not included: its licence allows sharing only the
   unmodified installer)
-- Panels UI (reborn) 1.31.0 and JS Panel (foo_js_panel) 1.17.3: included in
-  components\ (MIT, see THIRD-PARTY-NOTICES.txt); the installer adds them
-- Optional: ESLyric (x64) for downloading lyrics and the desktop lyrics overlay.
+- Panels UI (reborn) 1.31.0, JS Panel (foo_js_panel) 1.17.3 and OpenLyrics 1.14:
+  included in components\ (MIT, see THIRD-PARTY-NOTICES.txt); the installer adds them
+- Optional: ESLyric (x64) for the desktop lyrics overlay and one more lyric search.
   It is not in the ZIP (its author gives no licence to pass it on); the installer
   offers to download it from its official release page github.com/ESLyric/release
 
 What is in this ZIP
 - Hariiro\                 the skin folder
 - Install-Hariiro.cmd      the installer (Install-Hariiro.ps1 does the work)
-- components\              Panels UI (reborn) and JS Panel, with their licences
+- components\              Panels UI (reborn), JS Panel and OpenLyrics, with their licences
+- defaults\                lyric settings, used where OpenLyrics or ESLyric has none yet
+- Hariiro-lyric-settings.txt  the same settings, to set by hand
 - preview\                 screenshots
 
 Install
 1. Install foobar2000 and start it once. (Back up your profile first if you
    already use foobar2000, especially the playlists-v2.0 folder.)
 2. Extract the whole ZIP to any folder and double-click Install-Hariiro.cmd.
-   It finds foobar2000, asks before closing it, adds Panels UI (reborn) and
-   JS Panel if foobar2000 does not have them yet or has older versions (the old
-   DLL is kept as a backup), asks whether to download ESLyric when it is missing,
+   It finds foobar2000, asks before closing it, adds Panels UI (reborn), JS Panel
+   and OpenLyrics if foobar2000 does not have them yet (an older Panels UI or
+   JS Panel is updated, the old DLL is kept as a backup), asks whether to download ESLyric when it is missing,
    copies Hariiro\ to <profile>\foo_ui_panels-skins\Hariiro (an existing
    Hariiro folder is first copied to Hariiro.backup-<time>) and starts
-   foobar2000. It changes no foobar2000 settings and no playlists.
+   foobar2000. Except for the lyric settings (see Lyrics below) it changes no
+   foobar2000 settings and no playlists.
    foobar2000 in an unusual folder: start it before running the installer, or
    run: powershell -ExecutionPolicy Bypass -File Install-Hariiro.ps1 -FoobarDir "<folder>"
    Add -ESLyric to download ESLyric without being asked, -NoESLyric to skip it.
 3. First start after adding the components, two clicks:
    a. "New user interface module(s) found": choose "Panels UI (reborn)", OK.
-   b. Panels UI opens its own layout wizard. Use the menu
+   b. Panels UI opens its own layout wizard: click its Close button. Use the menu
       View > Panels UI > Skins (last entry) > Hariiro. foobar2000 keeps it.
 
-Manual install (without the installer): install the two components (copy
+Manual install (without the installer): install the three components (copy
 components\<name>\<name>.dll to <profile>\user-components-x64\<name>\, or use the
 official .fb2k-component files), copy the Hariiro folder into
 <profile>\foo_ui_panels-skins\, then step 3. <profile> is the "profile" folder
@@ -49,10 +52,24 @@ next to foobar2000.exe for a portable install, else %APPDATA%\foobar2000-v2.
 Rollback: delete <profile>\foo_ui_panels-skins\Hariiro and rename
 Hariiro.backup-<time> back to Hariiro (and restore the profile backup, if needed).
 
+Lyrics
+- When a track starts and has no saved lyrics, OpenLyrics looks for them online
+  (QQ Music, NetEase) and saves synced ones in <profile>\lyrics. For that it sends
+  the track's artist, album and title to those services. To turn it off:
+  Preferences > Tools > OpenLyrics > Searching, untick "Automatically search
+  remote sources...".
+- ESLyric, if installed, then only reads the saved lyrics and shows its desktop
+  lyrics; its own online sources are off.
+- If OpenLyrics or ESLyric already has settings of your own, the installer asks once
+  before it replaces them (all of them, fonts and colours too; the old file is kept).
+  To change only what is needed, say no and see Hariiro-lyric-settings.txt (also in
+  the installed skin folder).
+
 Switching the language
 - Click the menu button ☰ (top right, next to the window buttons) > Skin language,
   and pick English, Español, Português, 简体中文, 繁體中文, 日本語, Français, Deutsch
-  or Русский. "Follow system (default)" uses the Windows display language.
+  or Русский. "Follow system (default)" uses the Windows display language
+  (noted by the installer; after a manual installation the interface is English).
 - The change applies at once to all of Hariiro's labels, notices and menus and is
   kept after a restart.
 - Menus that belong to foobar2000, Panels UI or ESLyric (the foobar2000 menu bar,
@@ -110,13 +127,16 @@ Right side
 - Lyrics: the current line is highlighted. Drag the lyrics up or down and release
   (or click a line) to jump there; the wheel scrolls unsynchronised lyrics.
   Right-click: move the lyrics 0.5 s earlier or later for this track, reset the
-  offset, reload, open the lyric file's folder, choose where lyrics are read from
-  and the ESLyric commands (including "Open settings", which opens foobar2000's
-  Preferences at the page shown last). By default the panel follows ESLyric's
-  settings: its lyric sources in their order (unticked ones skipped), its tag
-  names, its save location and file name; the track's folder is searched as well.
-  Tags, ESLyric's folder, the track's folder or a folder of your choice can be
-  picked instead.
+  offset, reload, open the lyric file's folder (lyrics from a file), and the
+  ESLyric commands (including "Open settings", which opens foobar2000's
+  Preferences at the page shown last). The panel follows ESLyric's
+  settings: its lyric sources in their order, its tag names, its save location
+  and file name; the track's folder is searched as well. Before giving up it also
+  tries the sources unticked there, profile\lyrics (OpenLyrics' folder) and the
+  folder you chose. Without lyrics there is a button for each installed search
+  (ESLyric, OpenLyrics).
+  Lyrics in another folder: right-click a track without lyrics, "Specify lyric
+  folder". Empty the field to stop using it.
   The chosen folder can be written as %fb2k_profile_path%\lyrics or
   %fb2k_path%\lyrics, which keeps working when foobar2000 is moved; a folder
   inside foobar2000 is stored that way by itself.
@@ -168,7 +188,7 @@ Features
 - Playback Queue panel: reorder by dragging, remove with the bin, clear, queue
   tracks or files by dropping them.
 - Now-playing card with cover, title, artist, album, year, genre and format.
-- Lyrics: synchronised or plain, from files saved by ESLyric, the track's folder,
+- Lyrics: synchronised or plain, from files saved by OpenLyrics or ESLyric, the track's folder,
   a folder of your choice or the tags; drag to jump to a line; move them 0.5 s
   earlier or later per track; ESLyric desktop lyrics on / off (Desk).
 - Bottom bar: playback order, 5 s back / forward, previous, play / pause, next,
@@ -190,7 +210,7 @@ Features
   Français, Deutsch, Русский (menu ☰ → Skin language).
 - Show or hide the Windows title bar and the foobar2000 menu bar (menu ☰).
 - Low CPU and memory use while music plays.
-- Installer with Panels UI (reborn) and JS Panel included.
+- Installer with Panels UI (reborn), JS Panel and OpenLyrics included.
 
 Known limits
 - Streaming links: NetEase Cloud Music and QQ Music have no public search API;
@@ -198,8 +218,8 @@ Known limits
   The same holds for YouTube Music. Apple Music uses Apple's public iTunes Search
   API. Spotify and Amazon Music need a sign-in to search, so they only get a
   search-results link.
-- ESLyric's own panel cannot be embedded; the skin shows lyrics ESLyric has
-  saved (or lyrics in tags). Online search stays in ESLyric. Lyrics chosen in
+- ESLyric's own panel cannot be embedded; the skin shows saved lyrics
+  (or lyrics in tags). OpenLyrics and ESLyric search online, not the skin. Lyrics chosen in
   ESLyric's search window appear once ESLyric saves them (set ESLyric to save
   lyrics automatically); the skin reads ESLyric's save location and file name,
   and when several files fit a track, the newest is shown.

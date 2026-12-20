@@ -1,4 +1,4 @@
-Hariiro Web UI — ベータ 1（2026-12-19）
+Hariiro Web UI — ベータ 2（2026-12-20）
 
 foobar2000 のウィンドウ全体に表示する Web ページ版の Hariiro です。JS Panel の
 「Web UI (JS Panel)」で動作します。これはテスト版です。ZIP にはクラシック版の Hariiro（Panels UI
@@ -8,7 +8,6 @@ Hariiro-README.ja.txt にあります。
 Web UI をおすすめする理由（同じ PC、歌詞とスペクトラムを表示して再生中）
 + CPU：1 コアの約 10 %。クラシックは 27 %
 + 長いリストの高速スクロール：毎秒 144 フレーム。クラシックは約 28
-+ 歌詞を自動でオンライン検索（OpenLyrics 同梱）
 次の場合はクラシックをお使いください
 - メモリを抑えたい：クラシック 106 MB、Web UI 140 MB（3 時間の連続再生で 230 MB までゆっくり増加）
 - リストの曲をほかのプログラムへドラッグしたい
@@ -44,8 +43,9 @@ Hariiro Web UI を削除するには、さらに <profile>\webview-ui\hariiro �
   OpenLyrics > Searching の「Automatically search remote sources...」のチェックを外します。
 - ESLyric は保存済みの歌詞を読み、デスクトップ歌詞を表示するだけです。ESLyric 自身のオンライン検索は
   無効になっています。Preferences > Tools > ESLyric > Lyric Options > Lyric Sources で有効にできます。
-- これは新規インストール時の設定です。すでに OpenLyrics や ESLyric を使っている場合、既存の設定は
-  変更しません。必要に応じて上の場所で設定してください。
+- すでに OpenLyrics や ESLyric を使っている場合は、設定を置き換える前にインストーラーが一度確認します
+  （フォントや色も含めてすべて置き換わり、古いファイルは残ります）。必要な項目だけ変えたいときは
+  置き換えずに、Hariiro-lyric-settings.txt（ZIP と <profile>\webview-ui\hariiro の中）をご覧ください。
 
 既知の制限
 - リストの曲をほかのプログラムへドラッグすることはできません。

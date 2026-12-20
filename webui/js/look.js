@@ -112,6 +112,12 @@ export function createLook(api, store, changed = () => {}) {
         if (pick.id !== get('hariiro.theme.hue') || String(pick.hue) !== get('hariiro.theme.degree')) T().set(pick);
       }
     },
+    // 'controls' / 'wallpapers' in Explorer, with the one in use selected: that opens the folder itself.
+    async openFolder(kind) {
+      dir ||= await api.templateDir();
+      const item = kind === 'controls' ? 'controls/' + T().selected() : look.wallpaper();
+      await api.showFile([dir.replace(/[\\/]+$/, ''), 'images', ...item.split('/')].join(BS));
+    },
     // Automatic: the wallpaper's brightness, measured once per file.
     async autoTone() {
       const file = look.wallpaper(), cached = get(KEY.auto), bar = cached.lastIndexOf('|');

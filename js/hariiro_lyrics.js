@@ -31,7 +31,7 @@ let lastTrack = '';
 let lastDrawnCue = -2; // sentinel: initial paint not yet synchronized
 let lastFingerprint='';
 let watchTimer=0;
-let lyricDrag=null, previewCue=-1;
+let lyricDrag=null, previewCue=-1, pressedSearch=-1;
 const DRAG_THRESHOLD_PX=6;
 const KARAOKE_INTERVAL_MS=50; // 20 fps only while lyrics scroll/word-colour changes
 const SCROLL_SETTLE_MS=175;
@@ -159,35 +159,17 @@ function sidecars(trackPath) {
     return [...new Set(out)];
 }
 const EXTRA_FOLDERS_KEY='Hariiro.Lyrics.ExtraFolders.v1';
-// Round 34: "Follow ESLyric settings" ('eslyric') is the default and has a new key, so every panel
-// starts with it; the four older modes stay selectable ('Hariiro.Lyrics.SaveLocation.v1' is no
-// longer read).
-const READ_MODE_KEY='Hariiro.Lyrics.ReadMode.v2';
-const SAVE_LOCATIONS=['tags','config','track','browse'];
-const READ_MODES=['eslyric',...SAVE_LOCATIONS];
-function lyricLocationMode(){
-    const stored=norm(window.GetProperty(READ_MODE_KEY,'')).toLowerCase();
-    return READ_MODES.includes(stored)?stored:'eslyric';
-}
 function cleanLyricFilename(s) {
     return norm(s).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')
         .replace(/[. ]+$/g,'').replace(/\s+/g,' ').trim().slice(0,160);
 }
 function localTrackPath(handle){return trackFilePath(handle&&handle.Path);}
-function savedLyricFolders(handle){
-    const mode=lyricLocationMode();
-    if(mode==='tags')return [];
-    if(mode==='config'){
-        // ESLyric's Configuration folder mode writes under the foobar2000
-        // profile's lyrics folder; fb.ProfilePath supports portable installs.
-        const root=norm(fb.ProfilePath).replace(/[\\/]+$/,'');
-        return /^(?:[A-Za-z]:[\\/]|\\\\)/.test(root)?[root+'\\lyrics']:[];
-    }
-    if(mode==='track'||mode==='eslyric'){
-        const path=localTrackPath(handle);
-        const i=Math.max(path.lastIndexOf('\\'),path.lastIndexOf('/'));
-        return i>=0?[path.slice(0,i)]:[];
-    }
+function trackFolder(handle){
+    const path=localTrackPath(handle);
+    const i=Math.max(path.lastIndexOf('\\'),path.lastIndexOf('/'));
+    return i>=0?[path.slice(0,i)]:[];
+}
+function chosenFolders(){
     const configured=norm(window.GetProperty(EXTRA_FOLDERS_KEY,''));
     return [...new Set(configured.split(/[;\r\n]+/)
         .map(v=>HariiroLyricTools.expandFolder(v,fb.ProfilePath,fb.FoobarPath)).filter(Boolean))].slice(0,8);
@@ -205,7 +187,7 @@ function extraLyricSidecars(handle, folders) {
     // common %title%, %artist% - %title%, audio stem, numbered and nested schemes.
     const names=HariiroLyricTools.fileNames({artist,albumArtist,album,title,track,stem});
     const files=[];
-    for(const dir of folders||savedLyricFolders(handle)){
+    for(const dir of folders){
         const root=dir.replace(/[\\/]+$/,'')+'\\';
         for(const name of names)files.push(root+name+'.lrc',root+name+'.txt');
     }
@@ -247,20 +229,24 @@ function readESLyricSettings(){
     }catch(e){console.log('Hariiro lyrics: ESLyric settings '+String(e));return null;}
 }
 const PROFILE_MARK='\ue000';
+const isAbsolute=p=>/^(?:[A-Za-z]:[\\/]|\\\\)/.test(p);
+function eslyricFolder(handle,settings){
+    const dir=norm(fb.TitleFormat(settings.location.replace(/%fb2k_profile_path%/gi,PROFILE_MARK)).EvalWithMetadb(handle))
+        .split(PROFILE_MARK).join(norm(fb.ProfilePath)).trim().replace(/[\\/]+$/,'');
+    return isAbsolute(dir)?dir:'';
+}
+function profileLyrics(){const root=norm(fb.ProfilePath).replace(/[\\/]+$/,'');return isAbsolute(root)?root+'\\lyrics':'';}
 function eslyricSavedFiles(handle){
     const settings=handle&&readESLyricSettings();
     if(!settings)return [];
     try{
-        const dir=norm(fb.TitleFormat(settings.location.replace(/%fb2k_profile_path%/gi,PROFILE_MARK)).EvalWithMetadb(handle))
-            .split(PROFILE_MARK).join(norm(fb.ProfilePath)).trim().replace(/[\\/]+$/,'');
-        if(!/^(?:[A-Za-z]:[\\/]|\\\\)/.test(dir))return [];
-        const name=norm(fb.TitleFormat(settings.filename).EvalWithMetadb(handle))
-            .split('\\').map(cleanLyricFilename).filter(Boolean).join('\\');
-        if(!name)return [];
-        return [dir+'\\'+name+'.lrc',dir+'\\'+name+'.txt'];
+        const dir=eslyricFolder(handle,settings);
+        if(!dir)return [];
+        return HariiroLyricTools.ownNames(fb.TitleFormat(settings.filename).EvalWithMetadb(handle))
+            .flatMap(name=>[dir+'\\'+name+'.lrc',dir+'\\'+name+'.txt']);
     }catch(e){console.log('Hariiro lyrics: ESLyric file name '+String(e));return [];}
 }
-// Round 34: "Follow ESLyric settings" — ESLyric's local sources in its order, unticked ones skipped:
+// Round 34: ESLyric's local sources in its order, unticked ones last (Round 45):
 // Tags with its tag names, Local File = its save location / file name and the track folder (newest
 // file first). Lyric associations (storage unknown) and online scripts are left to ESLyric.
 function savedFile(candidates){
@@ -273,45 +259,42 @@ function savedFile(candidates){
     }
     return null;
 }
+// Round 45 (as the Web UI): before giving up also the sources unticked there, then wideLyricFiles. Works
+// without ESLyric too (settings null): files, then tags. OpenLyrics' default file counts as a saved one.
+// eslyric: ESLyric reads the same lyrics (tellESLyric).
+function openLyricsFiles(handle){
+    const dir=profileLyrics();
+    return !dir?[]:HariiroLyricTools.openLyricsNames(TF_WEB_ARTIST.EvalWithMetadb(handle),TF_WEB_TITLE.EvalWithMetadb(handle))
+        .flatMap(name=>[dir+'\\'+name+'.lrc',dir+'\\'+name+'.txt']);
+}
+// The chosen folders, ESLyric's and the profile's lyrics folder, under every name ESLyric may use.
+function wideLyricFiles(handle,settings){
+    let own='';
+    try{if(settings)own=eslyricFolder(handle,settings);}catch(e){}
+    return [...new Set([own,profileLyrics(),...chosenFolders()].filter(Boolean).flatMap(dir=>extraLyricSidecars(handle,[dir])))];
+}
 function followESLyric(handle,settings){
     const S=HariiroLyricTools.ESLYRIC_SOURCES;
-    const sources=settings.sources||[S.ASSOCIATIONS,S.TAGS,S.LOCAL_FILE].map(id=>({id,on:true}));
-    for(const source of sources){
-        if(!source.on)continue;
-        let found=null;
-        if(source.id===S.TAGS)found=embeddedLyrics(handle,settings.tags);
-        else if(source.id===S.LOCAL_FILE){
-            const path=norm(handle.Path);
-            found=savedFile([...new Set([...eslyricSavedFiles(handle),...sidecars(path),...extraLyricSidecars(handle,savedLyricFolders(handle))])]);
+    const ticked=!settings?[]:settings.sources?settings.sources.filter(s=>s.on).map(s=>s.id):[S.TAGS,S.LOCAL_FILE];
+    for(const id of new Set([...ticked,S.LOCAL_FILE,S.TAGS])){
+        if(id===S.TAGS){
+            const found=embeddedLyrics(handle,settings&&settings.tags);
+            if(found)return {...found,eslyric:ticked.includes(id)};
+        }else if(id===S.LOCAL_FILE){
+            const own=eslyricSavedFiles(handle);
+            const found=savedFile([...new Set([...own,...openLyricsFiles(handle),...sidecars(norm(handle.Path)),
+                ...extraLyricSidecars(handle,trackFolder(handle))])]);
+            if(found)return {...found,eslyric:ticked.includes(id)&&own.includes(found.filePath)};
         }
-        if(found)return found;
     }
+    const wide=savedFile(wideLyricFiles(handle,settings));
+    if(wide)return wide;
     return {kind:'empty',lines:[],source:'',message:HariiroI18n.t('lyricsNoLocal')};
 }
+// Round 46: the one way lyrics are looked for; the places to choose from (Round 34) are gone.
 function readLyrics(handle) {
     if (!handle) return { kind: 'empty', lines: [], source: '', message: HariiroI18n.t('lyricsNoPlaying') };
-    const path = norm(handle.Path);
-    if(lyricLocationMode()==='eslyric'){
-        const settings=readESLyricSettings();
-        if(settings)return followESLyric(handle,settings);
-        // No ESLyric settings (not installed): as "Same folder as track" below.
-    }
-    // Follow the same four location modes shown by ESLyric, not a mixture
-    // of every folder. Tags means audio metadata, not a disk directory.
-    const mode=lyricLocationMode()==='eslyric'?'track':lyricLocationMode();
-    if(mode==='tags')return embeddedLyrics(handle) ||
-        {kind:'empty',lines:[],source:'',message:HariiroI18n.t('lyricsNoTags')};
-    // ESLyric's own file is a candidate in every file mode; the newest file wins (newestFirst).
-    const candidates=[...new Set(mode==='track'?
-        [...sidecars(path),...extraLyricSidecars(handle),...eslyricSavedFiles(handle)]:
-        [...eslyricSavedFiles(handle),...extraLyricSidecars(handle)])];
-    // Round 34: ESLyric saves lyrics chosen in its search window under its own file name, next to
-    // an older file the fixed order found first; the most recently saved readable file wins.
-    const saved = savedFile(candidates);
-    if (saved) return saved;
-    const embedded = embeddedLyrics(handle);
-    if (embedded) return embedded;
-    return { kind: 'empty', lines: [], source: '', message: HariiroI18n.t('lyricsNoLocal') };
+    return followESLyric(handle,readESLyricSettings());
 }
 function lyricsFingerprint(result){
     if(!result)return '';
@@ -349,8 +332,17 @@ function watchSavedLyrics(){
             // The search dialogue does not publish a chosen-lyric callback.
             // Only try ESLyric's non-toggle Reload command after an actual saved-file change.
             if(searchPollTimer){reloadESLyricDisplay(false);stopSearchPoll();}
+            else tellESLyric();
         }
     }catch(e){console.log('Hariiro lyrics watch: '+String(e));}
+}
+// Round 45: ESLyric reads a track's lyrics once, so its desktop lyrics kept the old ones after OpenLyrics or a tag
+// editor saved new ones. Told only if it reads the same: otherwise it would search online and save over them.
+function tellESLyric(){if(state.kind!=='empty'&&state.eslyric)reloadESLyricDisplay(false);}
+function lyricsEdited(){
+    const track=lastTrack,print=lastFingerprint;
+    reloadLyrics();
+    if(track&&track===lastTrack&&print!==lastFingerprint)tellESLyric();
 }
 function currentIndex() {
     const lines = state.lines;
@@ -503,6 +495,7 @@ function cueAtY(y){
      Math.round(shownFocus()+(y-v.centerY)/v.lineH)));
 }
 function on_mouse_lbtn_down(x,y){
+ pressedSearch=searchButtonAt(x,y);
  const {top,bottom}=lyricViewport(HariiroDpi.height());
  if(state.kind!=='synced'||y<top||y>=bottom||!fb.PlaybackLength)return;
  lyricDrag={y,first:cueAtY(y),moved:false};previewCue=-1;
@@ -518,6 +511,8 @@ function on_mouse_move(x,y,mask){
  if(next!==previewCue){previewCue=next;window.Repaint();}
 }
 function on_mouse_lbtn_up(x,y){
+ const pressed=pressedSearch;pressedSearch=-1;
+ if(pressed>=0){if(searchButtonAt(x,y)===pressed)searchButtons()[pressed].run();return;}
  if(!lyricDrag)return;
  const drag=lyricDrag;lyricDrag=null;
  const target=drag.moved?previewCue:cueAtY(y);
@@ -561,6 +556,16 @@ function paintCue(gr,cue,index,focus,y,lineH,W,dragging){
  }else paintLyricLine(gr,cue.text,isCurrent?F_ACTIVE:F_MAIN,
             color,12,y+2,Math.max(1,W-24),lineH-5);
 }
+// Round 45: no lyrics - a button for each installed manual search, side by side under the message.
+function searchButtons(){
+ if(state.kind!=='empty'||!fb.GetNowPlaying())return [];
+ const found=[];
+ if(utils.CheckComponent('foo_uie_eslyric'))found.push({name:'ESLyric',run:esLyricSearch});
+ if(utils.CheckComponent(OPENLYRICS))found.push({name:'OpenLyrics',run:openLyricsSearch});
+ const w=96,h=26,gap=10,W=HariiroDpi.width(),y=Math.max(90,HariiroDpi.height()/2+36);
+ return found.map((b,i)=>({...b,x:Math.round((W-found.length*w-(found.length-1)*gap)/2)+i*(w+gap),y:Math.round(y),w,h}));
+}
+function searchButtonAt(x,y){return searchButtons().findIndex(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);}
 function on_paint(gr){
  gr=HariiroTheme.graphics(gr);
  const W=HariiroDpi.width(),H=HariiroDpi.height();
@@ -568,7 +573,15 @@ function on_paint(gr){
  if(state.kind==='empty'){
    lastDrawnCue=-1;
    gr.GdiDrawText(state.message,F_HINT,LIGHT,6,Math.max(36,H/2-26),W-12,32,DT_CENTER_SINGLE);
-   if(fb.GetNowPlaying()){
+   const buttons=searchButtons();
+   if(buttons.length){
+     gr.GdiDrawText(HariiroI18n.t('manualSearch'),F_SMALL,MUTED,6,buttons[0].y-27,W-12,23,DT_CENTER_SINGLE);
+     for(const b of buttons){
+       gr.FillRoundRect(b.x,b.y,b.w,b.h,8,8,0x654f305e);
+       gr.DrawRoundRect(b.x,b.y,b.w,b.h,8,8,1,0xa8e9a2b6);
+       gr.GdiDrawText(b.name,F_SMALL,LIGHT,b.x,b.y,b.w,b.h,DT_CENTER_SINGLE);
+     }
+   }else if(fb.GetNowPlaying()){
      gr.GdiDrawText(HariiroI18n.t('saveESLyric'),F_SMALL,MUTED,6,Math.max(63,H/2+12),W-12,23,DT_CENTER_SINGLE);
      gr.GdiDrawText(HariiroI18n.t('lyricRightClickHint'),F_SMALL,MUTED,6,Math.max(85,H/2+35),W-12,23,DT_CENTER_SINGLE);
    }
@@ -604,12 +617,6 @@ function on_paint(gr){
    gr.GdiDrawText('↕ '+cueTime(state.lines[previewCue].time)+'  ·  '+HariiroI18n.t('lyricReleaseJump'),
       F_SMALL,0xffffe6f4,13,H-34,W-26,22,DT_CENTER_SINGLE);
  }
-}
-function selectLocationMode(mode){
-    if(!READ_MODES.includes(mode))return false;
-    window.SetProperty(READ_MODE_KEY,mode);
-    reloadLyrics();
-    return true;
 }
 // ESLyric documents RequestLyric(title,artist) via its optional external JS COM API.
 // Some JS hosts implement ActiveXObject('ESLyric') as a compatibility stub; in that
@@ -677,6 +684,14 @@ function esLyricSearch(){
  fb.ShowPopupMessage(HariiroI18n.t('lyricsSearchWindowFailed'), 'Hariiro Lyrics');
  return false;
 }
+const OPENLYRICS='foo_openlyrics',OPENLYRICS_SEARCH='OpenLyrics/Search for lyrics (manually)'; // in the track's own menu
+function openLyricsSearch(){
+ const playing=fb.GetNowPlaying();if(!playing)return false;
+ try{if(fb.RunContextCommandWithMetadb(OPENLYRICS_SEARCH,playing)===true)return true;}
+ catch(e){console.log('Hariiro lyrics: OpenLyrics search '+String(e));}
+ console.log('Hariiro lyrics: not found: '+OPENLYRICS_SEARCH);
+ return false;
+}
 function requestLyricInBackground(){
  const playing=fb.GetNowPlaying();if(!playing)return false;
  try{
@@ -703,10 +718,7 @@ function configureSearchMenu(){
 // Embedded tag lyrics have no separate file and are reported as such.
 function openCurrentLyricsLocation(){
   const path=norm(state.filePath||'');
-  if(!path){
-    fb.ShowPopupMessage(state.kind==='empty'?HariiroI18n.t('lyricsMissing'):HariiroI18n.t('lyricsEmbedded'),'Hariiro Lyrics');
-    return false;
-  }
+  if(!path)return false;
   // Never pass an unvalidated shell command or path to explorer.
   if(!/^(?:[A-Za-z]:[\\/]|\\\\)/.test(path)||/["\r\n]/.test(path)){
     fb.ShowPopupMessage(HariiroI18n.t('lyricsPathInvalid'),'Hariiro Lyrics');
@@ -735,8 +747,12 @@ function openCurrentLyricsLocation(){
 function on_mouse_rbtn_up(x,y) {
     const m=window.CreatePopupMenu();
     m.AppendMenuItem(0,1,HariiroI18n.t('lyricReload'));
-    m.AppendMenuItem(0,7,HariiroI18n.t('lyricLocate'));
+    // Round 46, as the Web UI: only where they are of use.
+    const folders=norm(window.GetProperty(EXTRA_FOLDERS_KEY,''));
+    if(state.filePath)m.AppendMenuItem(0,7,HariiroI18n.t('lyricLocate'));
+    if(lastTrack&&(state.kind==='empty'||folders))m.AppendMenuItem(0,23,HariiroI18n.t('lyricsFolderTitle')+(folders?': '+folders.replace(/&/g,'&&'):'…'));
     m.AppendMenuItem(0,2,HariiroI18n.t('lyricSearch'));
+    if(utils.CheckComponent(OPENLYRICS))m.AppendMenuItem(0,9,HariiroI18n.t('openLyricsSearch'));
     m.AppendMenuItem(0,3,HariiroI18n.t('lyricSearchConfig'));
     m.AppendMenuItem(0,4,HariiroI18n.t('lyricRequest'));
     m.AppendMenuItem(0,5,HariiroI18n.t('lyricRefresh'));
@@ -748,28 +764,16 @@ function on_mouse_rbtn_up(x,y) {
     m.AppendMenuItem(offsetFlags,30,HariiroI18n.t('lyricEarlier'));
     m.AppendMenuItem(offsetFlags,31,HariiroI18n.t('lyricLater'));
     m.AppendMenuItem(offsetFlags,32,HariiroI18n.t('lyricOffsetReset')+' ('+offsetLabel(lyricOffset())+')');
-    m.AppendMenuSeparator();
-    const selected=lyricLocationMode();
-    m.AppendMenuItem(0,24,(selected==='eslyric'?'✓ ':'   ')+HariiroI18n.t('lyricFollowESLyric'));
-    const labels=[
-        HariiroI18n.t('lyricTags'),
-        HariiroI18n.t('lyricConfig'),
-        HariiroI18n.t('lyricTrack'),
-        HariiroI18n.t('lyricBrowse') 
-    ];
-    for(let i=0;i<labels.length;i++)
-        m.AppendMenuItem(0,20+i,(selected===SAVE_LOCATIONS[i]?'✓ ':'   ')+labels[i]);
     const cmd=HariiroDpi.popup(m,x,y);
     if(cmd===1){reloadLyrics();return true;}
     if(cmd===7){openCurrentLyricsLocation();return true;}
     if(cmd===2){esLyricSearch();return true;}
+    if(cmd===9){openLyricsSearch();return true;}
     if(cmd===3){configureSearchMenu();return true;}
     if(cmd===4){if(!requestLyricInBackground())fb.ShowPopupMessage(HariiroI18n.t('lyricsNoBackground'),'Hariiro Lyrics');return true;}
     if(cmd===5){reloadESLyricDisplay(true);reloadLyrics();return true;}
     if(cmd===6){configureReloadMenu();return true;}
     if(cmd===8){openESLyricSettings();return true;}
-    if(cmd===24)return selectLocationMode('eslyric');
-    if(cmd>=20&&cmd<=22)return selectLocationMode(SAVE_LOCATIONS[cmd-20]);
     if(cmd>=30&&cmd<=32){
         if(cmd===32)trackOffsets.reset(lastTrack);else trackOffsets.nudge(lastTrack,cmd===30?1:-1);
         syncSmoothFocus(true);lastDrawnCue=-2;window.Repaint();return true;
@@ -785,10 +789,10 @@ function on_mouse_rbtn_up(x,y) {
             if(chosen!==null&&chosen!==undefined){
                 const value=norm(chosen).trim().slice(0,3000);
                 const dirs=value.split(/[;\r\n]+/).map(v=>v.trim()).filter(Boolean);
-                if(dirs.length&&dirs.every(d=>HariiroLyricTools.expandFolder(d,fb.ProfilePath,fb.FoobarPath))){
+                if(dirs.every(d=>HariiroLyricTools.expandFolder(d,fb.ProfilePath,fb.FoobarPath))){
                     window.SetProperty(EXTRA_FOLDERS_KEY,
                         dirs.map(d=>HariiroLyricTools.portableFolder(d,fb.ProfilePath,fb.FoobarPath)).join(';'));
-                    selectLocationMode('browse');
+                    reloadLyrics(); // emptied: no folder
                 }else console.log('Hariiro lyrics: an absolute folder, or one starting with %fb2k_profile_path% or %fb2k_path%, is required');
             }
         }catch(e){console.log('Hariiro lyrics: Browse input '+String(e));}
@@ -804,8 +808,8 @@ function on_mouse_wheel(step){
 }
 function on_playback_new_track() { stopSearchPoll();reloadLyrics(); }
 function on_playback_stop() { stopSearchPoll();reloadLyrics(); }
-function on_playback_edited() { reloadLyrics(); }
-function on_metadb_changed() { reloadLyrics(); }
+function on_playback_edited() { lyricsEdited(); }
+function on_metadb_changed() { lyricsEdited(); }
 // The JS panel receives time updates roughly once per second; most updates do not
 // change the highlighted LRC line. Skip the unnecessary full glass redraw.
 function repaintIfCueChanged() {
