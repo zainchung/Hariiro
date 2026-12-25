@@ -9,6 +9,7 @@ include('hariiro_theme.js');
 include('hariiro_shared.js');
 include('hariiro_dpi.js');
 include('hariiro_drop_fix.js');
+include('hariiro_shortcuts.js');
 include('hariiro_undo.js');
 const ROW=35, TOP=29, TXT=0xfff7eaf3, MUTED=0xffc5c5df, PINK=0xffffbbd8;
 const FONT=HariiroDpi.font('Yu Gothic UI',11,0), BOLD=HariiroDpi.font('Yu Gothic UI',11,1);
@@ -30,7 +31,7 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 const queueUndo=HariiroUndo.create(()=>window.Repaint()); // Round 17: undo "clear queue"
 // Clears the queue and offers to put it back. Items queued later stay, after the old ones
 // (the API can only append).
-function clearQueue(){
+function clearQueue(again){
     const old=plman.GetPlaybackQueueHandles().Convert();
     if(!old.length){refresh();return;}
     plman.FlushPlaybackQueue();
@@ -40,7 +41,7 @@ function clearQueue(){
         plman.FlushPlaybackQueue();
         for(const h of old.concat(later))plman.AddItemToPlaybackQueue(h);
         refresh();
-    });
+    },()=>clearQueue(true),again===true);
 }
 function publishBufferName(){
     try {
@@ -110,7 +111,7 @@ function reorder(from,to){
         error=HariiroI18n.t('queueReorderFailed')+': '+String(e);window.Repaint();return false;
     }
 }
-function moveOrRemove(index,delta){
+function moveOrRemove(index,delta,again){
     if(index<0||index>=rows.length)return false;
     if(delta===null){
         const h=plman.GetPlaybackQueueHandles().Convert()[index],title=rows[index].title;
@@ -122,14 +123,14 @@ function moveOrRemove(index,delta){
             plman.FlushPlaybackQueue();
             for(const x of next)plman.AddItemToPlaybackQueue(x);
             refresh();
-        });
+        },()=>{const now=plman.GetPlaybackQueueHandles().Convert()[index];if(now&&now.Path===h.Path)moveOrRemove(index,null,true);},again===true);
         return true;
     }
     return reorder(index,index+delta);
 }
 function on_key_down(key){
-    if(!HariiroUndo.isUndoKey(key))return false;
-    try{return queueUndo.keyUndo();}
+    if(HariiroShortcuts.taken(key))return HariiroShortcuts.pass(key);
+    try{return !!queueUndo.key(key);}
     catch(e){error=HariiroI18n.t('undoFailed')+': '+String(e);window.Repaint();return true;}
 }
 function on_notify_data(name,info){

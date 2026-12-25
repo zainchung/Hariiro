@@ -12,17 +12,31 @@ Windows と [foobar2000](https://www.foobar2000.org/) v2（64 ビット）が必
 
 ## インストール
 
-1. **foobar2000 を起動**し、開いたままにします。インストーラーが見つけられるようにするためです。複数ある場合は、使うものだけを開いてください。
-2. **`Hariiro.zip` をダウンロード**してすべて展開し、**`Install-Hariiro.cmd`** をダブルクリックします。foobar2000 を閉じる前に確認し、必要なコンポーネントはすべて追加されます。
+1. **foobar2000 を起動**し、開いたままにします。インストーラーが見つけられるようにするためです。複数ある場合は、使うものだけを開いてください。foobar2000 がまだない場合は、この手順は不要です。インストーラーが公式サイトからダウンロードできます。
+2. **`Hariiro.zip` をダウンロード**してすべて展開し、**`Install-Hariiro.cmd`** をダブルクリックします。**Web UI**（おすすめ）、**クラシックスキン**、または両方にチェックを入れ、**インストール**をクリックします。必要なコンポーネントはすべて追加されます。
 3. foobar2000 が再び起動したら、**Hariiro を選びます**：
-   - 「New user interface module(s) found」で **Panels UI (reborn)** を選び、OK をクリックします。
-   - Panels UI のレイアウトウィザードが開くので、**閉じる**をクリックしてから、メニューの **View → Panels UI → スキン（Skins）→ Hariiro** を選びます。
+   - **Web UI**：「New user interface module(s) found」で **Web UI (JS Panel)** を選び、OK をクリックします。設定画面が開いた場合は、「User interface module」で選びます。
+   - **クラシックスキン**：同じ画面で **Panels UI (reborn)** を選びます。Panels UI のレイアウトウィザードが開くので、**閉じる**をクリックしてから、メニューの **View → Panels UI → スキン（Skins）→ Hariiro** を選びます。
+
+Windows に 2 つのメッセージが表示されることがあります。
+
+- インストーラーをダブルクリックしたときの**発行元不明**の警告：デジタル署名がないためです。 [Releases](https://github.com/zainchung/Hariiro/releases) ページからダウンロードしたファイルであることを確認して、**実行**をクリックします。
+- foobar2000 の初回起動時の**ネットワークへのアクセス許可**の確認：Hariiro ではなく、foobar2000 に付属する UPnP 出力機能によるものです。ネットワーク再生機器を使わない場合は、**キャンセル**をクリックしてかまいません。
 
 すでに foobar2000 をお使いの場合は、先に profile フォルダーをバックアップしてください。
 
-更新するときは、新しいバージョンのインストーラーを実行します。設定とプレイリストは残ります。
+更新するときは、新しいバージョンのインストーラーを実行します。インストール済みの画面には最初からチェックが入っています。設定とプレイリストは残ります。
 
-> **新しいものを試したい方へ：** [Web UI ベータ版](https://github.com/zainchung/Hariiro/releases/tag/webui-beta-2)は、見た目はそのままで CPU 使用率が低く、スクロールもなめらかです。まだテスト版です。
+### Web UI とクラシックスキンの違い
+
+見た目は同じで、プレイリストとお気に入りは共通です。両方入れておけば、いつでも切り替えられます：File → Preferences → Display → User interface module。
+
+| | Web UI | クラシックスキン |
+|---|---|---|
+| CPU 使用率と長いリスト | 低く、スクロールもなめらか | 高め |
+| メモリ | 多め。長時間の再生でさらに増加 | 少なめ |
+| 曲をほかのプログラムへドラッグ | できません | できます |
+| Microsoft WebView2 Runtime | 必要（Windows 11 には標準で付属） | 不要 |
 
 ## できること
 
@@ -63,8 +77,11 @@ Windows と [foobar2000](https://www.foobar2000.org/) v2（64 ビット）が必
 **パネルは動かせますか？**
 いいえ、レイアウトは固定です。カラー、壁紙、アイコンは変えられます。
 
+**切り替えた画面にメニューがなく、戻せないときは？**
+Hariiro のインストーラーを実行し、左下の**foobar2000 の画面を切り替える**をクリックします。foobar2000 の設定が開くので、User interface module で画面を選んで OK をクリックします。
+
 **元の画面に戻すには？**
-File → Preferences → Display → User interface module で元の画面を選びます。その後、foobar2000 の profile にある `foo_ui_panels-skins\Hariiro` フォルダーを削除できます。
+File → Preferences → Display → User interface module で元の画面を選びます。その後、foobar2000 の profile にある `webview-ui\hariiro`（Web UI）または `foo_ui_panels-skins\Hariiro`（クラシックスキン）フォルダーを削除できます。クラシックスキンだけの場合は `webview-ui\zz-hariiro-switch` もあります。Web UI を入れずに「Web UI (JS Panel)」を選んだときだけ表示される予備のページで、画面を切り替えるボタンがあります。これも削除できます。
 
 ほかの質問は [Discussions](https://github.com/zainchung/Hariiro/discussions) へどうぞ。
 
@@ -76,4 +93,4 @@ File → Preferences → Display → User interface module で元の画面を選
 
 Hariiro は [MIT ライセンス](LICENSE)の無料オープンソースソフトウェアです。気に入っていただけたら、[GitHub Sponsors](https://github.com/sponsors/zainchung) から支援していただけます。支援は任意です。いつもありがとうございます。
 
-同梱コンポーネント：Santiago Rodriguez の Panels UI (reborn) 1.31.0 と foo_js_panel 1.17.3、Jacques Heunis の OpenLyrics 1.14。それぞれの [MIT ライセンス](third_party/THIRD-PARTY-NOTICES.txt)に従っています。
+同梱コンポーネント：Santiago Rodriguez の Panels UI (reborn) 1.36.2 と foo_js_panel 1.21.0、Jacques Heunis の OpenLyrics 1.14。それぞれの [MIT ライセンス](third_party/THIRD-PARTY-NOTICES.txt)に従っています。

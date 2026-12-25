@@ -12,17 +12,31 @@ Needs Windows and [foobar2000](https://www.foobar2000.org/) v2, 64-bit. Works wi
 
 ## Install
 
-1. **Start foobar2000** and leave it open, so that the installer can find it. If you have more than one, open only the one you want to use.
-2. **Download `Hariiro.zip`**, extract the whole ZIP and double-click **`Install-Hariiro.cmd`**. It asks before closing foobar2000 and adds everything Hariiro needs.
+1. **Start foobar2000** and leave it open, so that the installer can find it. If you have more than one, open only the one you want to use. No foobar2000 yet? Skip this step; the installer can download it from the official site.
+2. **Download `Hariiro.zip`**, extract the whole ZIP and double-click **`Install-Hariiro.cmd`**. Tick the **Web UI** (recommended), the **classic skin** or both, and click **Install**. Everything Hariiro needs is added.
 3. **Choose Hariiro** when foobar2000 starts again:
-   - In "New user interface module(s) found", choose **Panels UI (reborn)** and click OK.
-   - Panels UI opens its layout wizard. Click its **Close** button, then choose **View → Panels UI → Skins → Hariiro** in the menu.
+   - **Web UI:** in "New user interface module(s) found", choose **Web UI (JS Panel)** and click OK. If Preferences opens instead, choose it at "User interface module".
+   - **Classic skin:** choose **Panels UI (reborn)** there. Panels UI opens its layout wizard. Click its **Close** button, then choose **View → Panels UI → Skins → Hariiro** in the menu.
+
+Windows may show two messages:
+
+- **Unknown publisher** when you double-click the installer: it has no digital signature. If you downloaded it from [Releases](https://github.com/zainchung/Hariiro/releases), click **Run**.
+- **Network access** when foobar2000 starts for the first time: this comes from foobar2000's own UPnP output, not from Hariiro. If you do not play to network devices, you can click **Cancel**.
 
 Already using foobar2000? Back up your profile folder first.
 
-To update, run the new version's installer. Your settings and playlists stay.
+To update, run the new version's installer. What you have is already ticked. Your settings and playlists stay.
 
-> **Want to try something new?** The [Web UI beta](https://github.com/zainchung/Hariiro/releases/tag/webui-beta-2) has the same look, with a lower CPU load and smoother scrolling. It is a test version.
+### Web UI or classic skin?
+
+Both look the same and share your playlists and favourites. With both installed you can switch at any time: File → Preferences → Display → User interface module.
+
+| | Web UI | Classic skin |
+|---|---|---|
+| CPU load, long lists | Lower load, smoother scrolling | Higher load |
+| Memory | More, and it grows in long sessions | Less |
+| Dragging tracks into other programs | No | Yes |
+| Needs Microsoft's WebView2 Runtime | Yes (part of Windows 11) | No |
 
 ## What you get
 
@@ -63,8 +77,11 @@ To find lyrics, OpenLyrics sends the track's artist, album and title to QQ Music
 **Can I move the panels?**
 No, the layout is fixed. Colours, wallpapers and icons are yours to change.
 
+**The interface I switched to has no menu. How do I get back?**
+Run the Hariiro installer and click **Switch the interface of foobar2000** at the bottom left. The Preferences of foobar2000 open: choose an interface at User interface module and click OK.
+
 **How do I go back?**
-Choose your old interface in File → Preferences → Display → User interface module. You can then delete the folder `foo_ui_panels-skins\Hariiro` in your foobar2000 profile.
+Choose your old interface in File → Preferences → Display → User interface module. You can then delete the folder `webview-ui\hariiro` (Web UI) or `foo_ui_panels-skins\Hariiro` (classic skin) in your foobar2000 profile. With the classic skin alone there is also `webview-ui\zz-hariiro-switch`: a small help page with a button to switch back, shown only if you choose "Web UI (JS Panel)" without having installed the Web UI.
 
 Something else? Ask in [Discussions](https://github.com/zainchung/Hariiro/discussions).
 
@@ -76,4 +93,4 @@ Tested versions, known limits, what the installer changes, the code layout and h
 
 Hariiro is free and open source under the [MIT License](LICENSE). If you enjoy it, you can support it on [GitHub Sponsors](https://github.com/sponsors/zainchung). Entirely optional, always appreciated.
 
-Bundled components: Panels UI (reborn) 1.31.0 and foo_js_panel 1.17.3 by Santiago Rodriguez, and OpenLyrics 1.14 by Jacques Heunis, under their own [MIT licences](third_party/THIRD-PARTY-NOTICES.txt).
+Bundled components: Panels UI (reborn) 1.36.2 and foo_js_panel 1.21.0 by Santiago Rodriguez, and OpenLyrics 1.14 by Jacques Heunis, under their own [MIT licences](third_party/THIRD-PARTY-NOTICES.txt).

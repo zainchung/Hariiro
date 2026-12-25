@@ -5,11 +5,11 @@ in one step. They are unmodified binaries (64-bit) of the versions below, each u
 License (components\<name>\LICENSE.txt). The installer copies a component when foobar2000 does not
 have it yet; it replaces an older Panels UI or JS Panel, and keeps the old DLL.
 
-Panels UI (reborn) — foo_ui_panels 1.31.0 (classic skin only)
+Panels UI (reborn) — foo_ui_panels 1.36.2 (classic skin only)
   Copyright (c) 2026 Santiago Rodriguez — MIT License
   https://github.com/santiagorod92/foo_ui_panels
 
-JS Panel — foo_js_panel 1.17.3
+JS Panel — foo_js_panel 1.21.0
   Copyright (c) 2026 Santiago Rodriguez — MIT License
   https://github.com/santiagorod92/foo_js_panel
 

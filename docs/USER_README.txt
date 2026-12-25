@@ -1,34 +1,46 @@
-Hariiro — version 1.0.5 (2026-12-20)
+Hariiro — version 1.0.6 (2026-12-25)
 
-A transparent "glass" skin for foobar2000.
+A transparent "glass" skin for foobar2000. This file describes the classic skin;
+the Web UI in the same ZIP has its own: Hariiro-WebUI-README.txt.
 简体中文说明：Hariiro-README.zh-CN.txt　日本語の説明：Hariiro-README.ja.txt
 
 License: MIT License (see LICENSE in this package). Copyright (c) 2026 zainchung.
 Covers the scripts, layout and all bundled images, including the wallpapers.
 
 Requirements
-- foobar2000 v2, 64-bit (tested with 2.26.3), standard or portable install:
+- foobar2000 v2, 64-bit (tested with 2.26.3 and 2.26.5), standard or portable install:
   https://www.foobar2000.org/ (not included: its licence allows sharing only the
   unmodified installer)
-- Panels UI (reborn) 1.31.0, JS Panel (foo_js_panel) 1.17.3 and OpenLyrics 1.14:
+- Panels UI (reborn) 1.36.2, JS Panel (foo_js_panel) 1.21.0 and OpenLyrics 1.14:
   included in components\ (MIT, see THIRD-PARTY-NOTICES.txt); the installer adds them
 - Optional: ESLyric (x64) for the desktop lyrics overlay and one more lyric search.
   It is not in the ZIP (its author gives no licence to pass it on); the installer
   offers to download it from its official release page github.com/ESLyric/release
 
 What is in this ZIP
-- Hariiro\                 the skin folder
+- Hariiro\                 the classic skin (this file)
+- webview-ui\              the Web UI, see Hariiro-WebUI-README.txt
 - Install-Hariiro.cmd      the installer (Install-Hariiro.ps1 does the work)
 - components\              Panels UI (reborn), JS Panel and OpenLyrics, with their licences
 - defaults\                lyric settings, used where OpenLyrics or ESLyric has none yet
 - Hariiro-lyric-settings.txt  the same settings, to set by hand
 - preview\                 screenshots
+- switch-page\             a help page, see below
+
+The help page (when only the classic skin is installed)
+- foobar2000 then also lists "Web UI (JS Panel)" as an interface. Chosen without the Web UI
+  installed, its window has no menu, and it is hard to get back. So the installer puts a very
+  small web page into <profile>\webview-ui\zz-hariiro-switch, with a button that opens the
+  Preferences of foobar2000, where you can switch back. It is not shown otherwise and does
+  not go online.
+- You can delete this folder. It is not installed when you have another web page interface.
 
 Install
 1. Install foobar2000 and start it once. (Back up your profile first if you
    already use foobar2000, especially the playlists-v2.0 folder.)
 2. Extract the whole ZIP to any folder and double-click Install-Hariiro.cmd.
-   It finds foobar2000, asks before closing it, adds Panels UI (reborn), JS Panel
+   Tick "Classic skin" (and the Web UI too, if you like) and click Install. It finds
+   foobar2000 (or downloads it from the official site), closes it if it is running, adds Panels UI (reborn), JS Panel
    and OpenLyrics if foobar2000 does not have them yet (an older Panels UI or
    JS Panel is updated, the old DLL is kept as a backup), asks whether to download ESLyric when it is missing,
    copies Hariiro\ to <profile>\foo_ui_panels-skins\Hariiro (an existing
@@ -41,7 +53,7 @@ Install
 3. First start after adding the components, two clicks:
    a. "New user interface module(s) found": choose "Panels UI (reborn)", OK.
    b. Panels UI opens its own layout wizard: click its Close button. Use the menu
-      View > Panels UI > Skins (last entry) > Hariiro. foobar2000 keeps it.
+      View > Panels UI > Skins (near the end) > Hariiro. foobar2000 keeps it.
 
 Manual install (without the installer): install the three components (copy
 components\<name>\<name>.dll to <profile>\user-components-x64\<name>\, or use the
@@ -60,9 +72,11 @@ Lyrics
   remote sources...".
 - ESLyric, if installed, then only reads the saved lyrics and shows its desktop
   lyrics; its own online sources are off.
-- If OpenLyrics or ESLyric already has settings of your own, the installer asks once
-  before it replaces them (all of them, fonts and colours too; the old file is kept).
-  To change only what is needed, say no and see Hariiro-lyric-settings.txt (also in
+- To have nothing searched online from the start, untick "Find lyrics online
+  automatically" in the installer.
+- Settings of your own for OpenLyrics or ESLyric stay unless you tick "Use the
+  recommended lyric settings" (replaces all of them, fonts and colours too; the old
+  file is kept). To change only what is needed, see Hariiro-lyric-settings.txt (also in
   the installed skin folder).
 
 Switching the language
@@ -153,9 +167,15 @@ Bottom bar
 - Seek bar and volume: click or drag; the mouse wheel moves 5 s / 2.5 dB.
 Undo and keyboard
 - Removing playlists, tracks or Queue entries shows an Undo notice for 8 seconds.
-- Ctrl+Z undoes the last removal (press again for older ones, up to 20 per panel),
-  with the focus in the sidebar,
-  the middle list or the Queue - not in the search box.
+- Ctrl+Z undoes the last change and Ctrl+Y redoes it, in the order things happened,
+  across playlists and the Queue (removed, added and sorted tracks, deleted
+  playlists), with the focus in the sidebar, the middle list or the Queue - not
+  in the search box.
+- Ctrl+C / Ctrl+X / Ctrl+V copy, cut and paste tracks in the middle list.
+- foobar2000's own shortcuts work, its defaults and the ones you assign
+  (Preferences > Keyboard Shortcuts); yours come before the skin's.
+- To let the list follow the music: ☰ > foobar2000 main menu > Playback > Cursor
+  follows playback.
 - Delete: selected playlists (sidebar) or selected tracks (middle list).
 
 Features

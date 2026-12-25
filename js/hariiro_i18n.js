@@ -161,6 +161,11 @@ var HariiroI18n=(function(){
   ["openFolder", "Open this folder", "打开此文件夹", "開啟此資料夾", "このフォルダーを開く"],
   ["manualSearch", "Search manually", "手动搜索", "手動搜尋", "手動で検索"],
   ["openLyricsSearch", "OpenLyrics: Search for lyrics (manually)…", "OpenLyrics：手动搜索歌词…", "OpenLyrics：手動搜尋歌詞…", "OpenLyrics：歌詞を手動で検索…"],
+  // Round 52
+  ["stopAfterCurrent", "Stop after current track", "播完当前曲目后停止", "播完目前曲目後停止", "現在の曲の後で停止"],
+  ["saveAutoPlaylist", "Save search as autoplaylist", "将搜索保存为自动播放列表", "將搜尋儲存為自動播放清單", "検索を自動プレイリストとして保存"],
+  // Round 53
+  ["viewNotEditable", "This is not a playlist: nothing here can be removed or changed", "这里不是播放列表，不能清空或修改", "這裡不是播放清單，無法清空或修改", "ここはプレイリストではないため、削除や変更はできません"],
   // Round 30: share button.
   ["shareImage", "Share picture (copy to clipboard)", "分享图片（复制到剪贴板）", "分享圖片（複製到剪貼簿）", "共有用の画像（クリップボードにコピー）"],
   ["shareWithLink", "Share picture with a streaming link", "分享图片并附带流媒体链接", "分享圖片並附上串流連結", "ストリーミングのリンク付きで共有"],
@@ -343,6 +348,9 @@ var HariiroI18n=(function(){
   themeHint:["Añade una carpeta de color a images\\controls en la carpeta de la skin","Adicione uma pasta de cor em images\\controls na pasta da skin","Ajoutez un dossier de couleur dans images\\controls du dossier du skin","Farbordner in images\\controls im Skin-Ordner ablegen","Добавьте папку цвета в images\\controls в папке оформления"],
   wallpaper:["Fondo", "Papel de parede", "Fond d’écran", "Hintergrundbild", "Обои"],
   wallpaperHint:["Añade imágenes a images\\wallpapers en la carpeta de la skin", "Adicione imagens em images\\wallpapers na pasta da skin", "Ajoutez des images dans images\\wallpapers du dossier du skin", "Bilder in images\\wallpapers im Skin-Ordner ablegen", "Добавьте изображения в images\\wallpapers в папке оформления"],
+  viewNotEditable:["Esto no es una lista: aquí no se puede quitar ni cambiar nada", "Isto não é uma playlist: nada aqui pode ser removido ou alterado", "Ceci n’est pas une playlist : rien ne peut y être retiré ou modifié", "Das ist keine Playlist: Hier kann nichts entfernt oder geändert werden", "Это не плейлист: здесь нельзя ничего удалить или изменить"],
+  stopAfterCurrent:["Detener tras la pista actual", "Parar após a faixa atual", "Arrêter après la piste en cours", "Nach dem aktuellen Titel stoppen", "Остановить после текущего трека"],
+  saveAutoPlaylist:["Guardar búsqueda como lista automática", "Salvar pesquisa como playlist automática", "Enregistrer la recherche comme playlist automatique", "Suche als Auto-Playlist speichern", "Сохранить поиск как автоплейлист"],
   openFolder:["Abrir esta carpeta", "Abrir esta pasta", "Ouvrir ce dossier", "Diesen Ordner öffnen", "Открыть эту папку"],
   manualSearch:["Buscar manualmente", "Pesquisar manualmente", "Rechercher manuellement", "Manuell suchen", "Искать вручную"],
   openLyricsSearch:["OpenLyrics: buscar letra (manual)…","OpenLyrics: pesquisar letra (manual)…","OpenLyrics : rechercher les paroles (manuel)…","OpenLyrics: Songtext manuell suchen…","OpenLyrics: найти текст вручную…"],

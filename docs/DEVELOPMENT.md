@@ -1,6 +1,6 @@
 # Hariiro for developers
 
-Technical reference for the classic skin, Hariiro **1.0.5**, and the Web UI (beta).
+Technical reference for Hariiro **1.0.6**: the Web UI and the classic skin.
 To install and use Hariiro, see the [README](../README.md) and the [Guide](GUIDE.md).
 
 - [Tested configuration](#tested-configuration)
@@ -14,9 +14,9 @@ To install and use Hariiro, see the [README](../README.md) and the [Guide](GUIDE
 
 | Component | Version | In the ZIP |
 |---|---|---|
-| foobar2000 (64-bit) | 2.26.3 | No, its licence allows sharing only the unmodified installer |
-| Panels UI (reborn), `foo_ui_panels` | 1.31.0 | Yes |
-| JS Panel, `foo_js_panel` | 1.17.3 | Yes |
+| foobar2000 (64-bit) | 2.26.3, 2.26.5 | No, its licence allows sharing only the unmodified installer |
+| Panels UI (reborn), `foo_ui_panels` | 1.36.2 | Yes |
+| JS Panel, `foo_js_panel` | 1.21.0 | Yes |
 | OpenLyrics, `foo_openlyrics` | 1.14 | Yes |
 | ESLyric (x64), optional | 1.0.7 | No, the installer offers to download the latest release |
 
@@ -31,6 +31,7 @@ To install and use Hariiro, see the [README](../README.md) and the [Guide](GUIDE
 
 ## Known limits
 
+- Web UI: tracks cannot be dragged into other programs, and titles with characters such as `? : /` may not reach ESLyric's desktop lyrics. It needs Microsoft's WebView2 Runtime.
 - The layout is fixed; only colours, wallpapers and icons can be changed.
 - ESLyric's own panel cannot be embedded in a Panels UI panel. Hariiro reads the lyrics that OpenLyrics or ESLyric has saved.
 - The **Desk** button runs ESLyric's menu commands by name and is experimental.
@@ -39,7 +40,10 @@ To install and use Hariiro, see the [README](../README.md) and the [Guide](GUIDE
 
 ## What the installer changes
 
-`Install-Hariiro.cmd` runs [`Install-Hariiro.ps1`](../tools/installer/Install-Hariiro.ps1).
+- `Install-Hariiro.cmd` opens [`Install-Hariiro-Window.ps1`](../tools/installer/Install-Hariiro-Window.ps1) (WPF): it asks, and hands the answers to `Install-Hariiro.ps1` as options. With any option of its own, the `.cmd` runs that script in the console instead.
+- [`Install-Hariiro.ps1`](../tools/installer/Install-Hariiro.ps1) does the work; its header lists the options (`-Interface Web|Classic|Both`, `-GetFoobar`, `-OfflineLyrics`, `-Status`, …).
+- foobar2000 is downloaded from www.foobar2000.org only on request; its installer is started only with a valid signature of foobar2000's publisher.
+- `switch-page/`: goes to `webview-ui\zz-hariiro-switch` with the classic skin alone. JS Panel's "Web UI" without a page has no menu and no way back; this page opens Preferences. `webui/js/rescue.js` does the same in the Web UI when it does not load.
 
 It looks for foobar2000 in this order: `-FoobarDir`, the running `foobar2000.exe`, the standard install folders. A folder that contains `portable_mode_enabled` is a portable install. `<profile>` is then the `profile` folder next to `foobar2000.exe`, otherwise `%APPDATA%\foobar2000-v2`.
 
@@ -52,14 +56,14 @@ It looks for foobar2000 in this order: `-FoobarDir`, the running `foobar2000.exe
 | `<profile>\webview-ui\hariiro\` | Web UI files copied. An existing folder is first copied to `.hariiro.backup-<time>` |
 | `<profile>\foo_ui_panels-skins\Hariiro\` | Classic skin files copied. An existing folder is first copied to `Hariiro.backup-<time>` |
 
-The ZIP of the Web UI beta has both interfaces; only the one you choose is installed. Apart from the lyric settings, it does not edit foobar2000's configuration or playlists. It asks before closing foobar2000 and starts it again at the end.
+The ZIP has both interfaces; only the one you choose is installed. Apart from the lyric settings, it does not edit foobar2000's configuration or playlists. It asks before closing foobar2000 and starts it again at the end.
 
 | Option | Effect |
 |---|---|
 | `-FoobarDir "<folder>"` | Use this foobar2000 |
 | `-Yes` | Close foobar2000 without asking. ESLyric is not downloaded, your own lyric settings stay |
 | `-ESLyric` / `-NoESLyric` | Download or skip ESLyric without asking |
-| `-Interface Web` / `Classic` | Choose the interface, from a ZIP with both |
+| `-Interface Web` / `Classic` | Choose the interface without being asked |
 | `-LyricSettings Change` / `Keep` | Replace or keep your own lyric settings without asking |
 | `-NoStart` | Do not start foobar2000 at the end |
 
@@ -72,8 +76,8 @@ For a manual install and rollback, see [USER_README.txt](USER_README.txt), shipp
 | `main.txt`, `foo_ui_panels.ini` | Panels UI skin layout and panel registration |
 | `js/` | JS Panel scripts, see below |
 | `images/` | `wallpapers/`, and `controls/` with one folder per accent colour ([file list and sizes](../images/controls/README.md)) |
-| `webui/` | Hariiro as a page for JS Panel's Web UI (beta), in the branch [`webui-beta`](https://github.com/zainchung/Hariiro/tree/webui-beta) together with its tools. `node tools/build_webui.mjs --serve` shows it in a browser with invented data |
-| `tools/` | `package_skin.py` builds and verifies the ZIP; `package_webui.py` builds the one with both interfaces; `installer/`; `generate_controls.py`, `make_accent_palette.py` and `make_light_controls.py` make the control images |
+| `webui/` | Hariiro as a page for JS Panel's Web UI. `node tools/build_webui.mjs --serve` shows it in a browser with invented data |
+| `tools/` | `package_webui.py` builds the release ZIP; `package_skin.py` collects and verifies the classic skin for it; `build_webui.mjs` builds the page; `installer/`; `generate_controls.py`, `make_accent_palette.py` and `make_light_controls.py` make the control images |
 | `docs/` | Guide, this page, the readme files shipped in the ZIP, and screenshots |
 | `third_party/` | Licences and versions of the bundled components |
 
@@ -92,22 +96,20 @@ Most files in `js/` are one panel each: `hariiro_*.js`, and `playlist_browser.js
 
 ## Build the release ZIP
 
-You need Python 3, npm and the three components, for example from an installed foobar2000. In PowerShell:
+You need Python 3, Node.js and the three components, for example from an installed foobar2000. In PowerShell:
 
 ```powershell
 $env:HARIIRO_COMPONENTS_DIR='<profile>\user-components-x64'
 npm run package   # -> dist/Hariiro.zip
 ```
 
-`python tools/package_webui.py --components <folder>` builds the ZIP with both interfaces (needs Node.js).
-
-Without the components the ZIP is for testing only, and the script says so.
+`python tools/package_skin.py` builds a ZIP of the classic skin only. It also works without the components, for testing.
 
 The build fails if:
 
 - an `include()`d script, a panel script or an `images/...` file used by the sources is missing;
 - an image has an invalid header;
-- the first line of `docs/USER_README.txt` does not name the version in `package.json`.
+- the first line of `docs/USER_README.txt` or `docs/WEBUI_README.txt` does not name the version in `package.json`.
 
 ## Licences
 

@@ -22,10 +22,7 @@ const tf={
  genre:fb.TitleFormat('[%genre%]'),
  codec:fb.TitleFormat('[%codec%][ · %samplerate% Hz][ · %bitspersample% bit]')
 };
-function field(handle,name){
-    try{return String(tf[name].EvalWithMetadb(handle)||'').replace(/[\r\n\t]+/g,' ').trim();}
-    catch(e){return '';}
-}
+function field(handle,name){return HariiroShared.trackField(tf,handle,name);}
 function measure(gr,text,font){
     try{return gr.CalcTextWidth(text,font);}
     catch(e){return Array.from(text).length*11;}
@@ -121,6 +118,7 @@ function checkCover(){
 checkCover();
 function on_playback_new_track(){checkCover();window.Repaint();}
 function on_playback_stop(reason){if(reason!==2)setDiscCover(false);window.Repaint();}
+function on_playback_dynamic_info_track(){window.Repaint();} // a radio station's next title
 function on_playback_edited(){checkCover();window.Repaint();}
 function on_metadb_changed(){window.Repaint();}
 function on_size(){window.Repaint();}

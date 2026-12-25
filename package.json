@@ -1,11 +1,11 @@
 {
   "name": "hariiro",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "private": true,
   "license": "MIT",
   "description": "Hariiro foobar2000 skin (Panels UI JS panels)",
   "scripts": {
-    "package": "python3 tools/package_skin.py"
+    "package": "python3 tools/package_webui.py"
   },
   "engines": { "node": ">=20" }
 }

@@ -12,17 +12,31 @@ foobar2000 的玻璃风格皮肤，带专辑封面、同步歌词、播放队列
 
 ## 安装
 
-1. **启动 foobar2000** 并保持打开，让安装程序能找到它。如果你有多个 foobar2000，只打开要用的那个。
-2. **下载 `Hariiro.zip`**，全部解压后双击 **`Install-Hariiro.cmd`**。关闭 foobar2000 前会先询问，需要的组件会自动装好。
+1. **启动 foobar2000** 并保持打开，让安装程序能找到它。如果你有多个 foobar2000，只打开要用的那个。还没有 foobar2000？跳过这一步，安装程序可以从官网下载。
+2. **下载 `Hariiro.zip`**，全部解压后双击 **`Install-Hariiro.cmd`**。在安装窗口里勾选 **Web UI**（推荐）、**经典皮肤**，或两个都选，然后点**安装**。需要的组件会自动装好。
 3. foobar2000 重新启动后，**选择 Hariiro**：
-   - 在 “New user interface module(s) found” 中选 **Panels UI (reborn)**，点 OK。
-   - Panels UI 会打开它自己的布局向导，点它的**关闭**按钮，再在菜单里选 **View → Panels UI → Skins → Hariiro**。
+   - **Web UI**：在 “New user interface module(s) found” 中选 **Web UI (JS Panel)**，点 OK。如果打开的是设置页，就在 “User interface module” 里选它。
+   - **经典皮肤**：在同一处选 **Panels UI (reborn)**。Panels UI 会打开它自己的布局向导，点它的**关闭**按钮，再在菜单里选 **View → Panels UI → Skins → Hariiro**。
+
+Windows 可能会显示两个提示：
+
+- 双击安装程序时提示**未知发布者**：因为安装程序没有数字签名。确认文件是从 [Releases](https://github.com/zainchung/Hariiro/releases) 页下载的，再点**运行**。
+- 第一次打开 foobar2000 时询问**是否允许访问网络**：这来自 foobar2000 自带的 UPnP 播放功能，不是 Hariiro。不使用网络播放设备的话，可以点**取消**。
 
 已经在用 foobar2000？请先备份 profile 文件夹。
 
-更新时，运行新版本的安装程序即可，设置和播放列表都会保留。
+更新时，运行新版本的安装程序即可，已经装好的界面会自动勾选，设置和播放列表都会保留。
 
-> **想试试新的？** [Web UI 测试版](https://github.com/zainchung/Hariiro/releases/tag/webui-beta-2)外观相同，CPU 占用更低，滚动更流畅。目前还是测试版。
+### Web UI 还是经典皮肤？
+
+两种界面外观相同，共用播放列表和收藏。两个都装好后，可以随时切换：打开 File → Preferences → Display，在 User interface module 里选择。
+
+| | Web UI | 经典皮肤 |
+|---|---|---|
+| CPU 占用和长列表 | 占用更低，滚动更流畅 | 占用较高 |
+| 内存 | 较多，长时间播放会再增加 | 较少 |
+| 把曲目拖到其他程序 | 不能 | 可以 |
+| 需要 Microsoft WebView2 Runtime | 需要（Windows 11 自带） | 不需要 |
 
 ## 功能
 
@@ -63,8 +77,11 @@ foobar2000 的玻璃风格皮肤，带专辑封面、同步歌词、播放队列
 **可以移动面板吗？**
 不能，布局是固定的。色调、壁纸和图标都可以换。
 
+**切换界面后没有菜单，怎么切回来？**
+运行 Hariiro 的安装程序，点左下角的**切换 foobar2000 的界面**。foobar2000 的设置会打开，在 User interface module 里选择要用的界面，点 OK。
+
 **怎么换回原来的界面？**
-在 File → Preferences → Display → User interface module 里选原来的界面，之后可以删除 foobar2000 profile 中的 `foo_ui_panels-skins\Hariiro` 文件夹。
+在 File → Preferences → Display → User interface module 里选原来的界面，之后可以删除 foobar2000 profile 中的 `webview-ui\hariiro`（Web UI）或 `foo_ui_panels-skins\Hariiro`（经典皮肤）文件夹。只装经典皮肤时，还有一个 `webview-ui\zz-hariiro-switch`：这是备用网页，没装 Web UI 却误选了 “Web UI (JS Panel)” 时才会显示，上面有切换界面的按钮，也可以删除。
 
 还有其他问题？欢迎到[讨论区](https://github.com/zainchung/Hariiro/discussions)提问。
 
@@ -76,4 +93,4 @@ foobar2000 的玻璃风格皮肤，带专辑封面、同步歌词、播放队列
 
 Hariiro 免费开源，采用 [MIT 许可证](LICENSE)。如果你喜欢它，可以在 [GitHub Sponsors](https://github.com/sponsors/zainchung) 上赞助。完全自愿，感谢支持。
 
-附带的组件：Santiago Rodriguez 的 Panels UI (reborn) 1.31.0 和 foo_js_panel 1.17.3，以及 Jacques Heunis 的 OpenLyrics 1.14，均按各自的 [MIT 许可](third_party/THIRD-PARTY-NOTICES.txt)提供。
+附带的组件：Santiago Rodriguez 的 Panels UI (reborn) 1.36.2 和 foo_js_panel 1.21.0，以及 Jacques Heunis 的 OpenLyrics 1.14，均按各自的 [MIT 许可](third_party/THIRD-PARTY-NOTICES.txt)提供。

@@ -38,6 +38,7 @@ function publishOwnedResults(){
  }catch(e){console.log('Hariiro search ownership: '+String(e));}
 }
 publishOwnedResults();
+for(const n of owned){const p=plman.FindPlaylist(n);if(p>=0&&!plman.IsPlaylistLocked(p))lockResults(p);} // locks end with foobar2000 (round 55)
 
 function persist(){window.SetProperty(QUERY_PROPERTY,query);}
 function addChars(chars){
@@ -54,6 +55,13 @@ function clearText(){
     query='';caret=0;selectAll=false;error='';countLabel='';
     cursorOn=true;persist();window.Repaint();
 }
+// Round 54: a result list is locked while shown, as the library views (HariiroShared.VIEW_LOCK). False: another component's lock.
+function lockResults(p){try{plman.SetPlaylistLockedActions(p,HariiroShared.VIEW_LOCK);}catch(e){}}
+function unlock(p){
+ if(!plman.IsPlaylistLocked(p))return true;
+ try{plman.SetPlaylistLockedActions(p,[]);}catch(e){return false;}
+ return !plman.IsPlaylistLocked(p);
+}
 function pruneSearchCaches(){
  if(typeof plman.RemovePlaylist!=='function'||typeof plman.GetPlaybackQueueContents!=='function')return 0;
  const protectedNames=new Set();
@@ -69,9 +77,9 @@ function pruneSearchCaches(){
  for(const name of [...owned]){
   const idx=plman.FindPlaylist(name);
   if(idx<0){owned.delete(name);continue;}
-  if(name===RESULT_ROOT||protectedNames.has(name)||plman.IsPlaylistLocked(idx))continue;
+  if(name===RESULT_ROOT||protectedNames.has(name)||!unlock(idx))continue;
   try{if(plman.RemovePlaylist(idx)!==false){owned.delete(name);removed++;}}
-  catch(e){console.log('Hariiro search cleanup skipped: '+String(e));}
+  catch(e){lockResults(idx);console.log('Hariiro search cleanup skipped: '+String(e));}
  }
  if(removed){window.SetProperty(OWNED_PROPERTY,JSON.stringify([...owned]));publishOwnedResults();}
  return removed;
@@ -85,7 +93,7 @@ function safeResultsPlaylist() {
         const name=n===0?RESULT_ROOT:RESULT_ROOT+' #'+(n+1);
         const existing=plman.FindPlaylist(name);
         if(existing>=0){
-            if(!owned.has(name)||protectedIds.has(existing)||plman.IsPlaylistLocked(existing))continue;
+            if(!owned.has(name)||protectedIds.has(existing)||!unlock(existing))continue;
             return existing;
         }
         const p=plman.FindOrCreatePlaylist(name,true);
@@ -109,8 +117,9 @@ function performSearch(){
             if(!plman.SortByFormatV2(target,SORT_EXPR,1))
                 throw new Error(HariiroI18n.t('searchSortFailed'));
         }
+        lockResults(target);
         plman.ActivePlaylist=target;
-        try {panelsui.SetVariable(HariiroShared.PVAR.searchName,plman.GetPlaylistName(target));}catch(e){}
+        try {panelsui.SetVariable(HariiroShared.PVAR.searchName,plman.GetPlaylistName(target));panelsui.SetVariable(HariiroShared.PVAR.searchQuery,term);}catch(e){}
         countLabel=String(result.Count)+' '+HariiroI18n.t('searchResultsCount');
         pruneSearchCaches();
         error='';
@@ -207,15 +216,26 @@ function on_key_down(code){
     if(code===13){performSearch();return true;}
     return false;
 }
+// Round 52: an autoplaylist (foobar2000 keeps it up to date with the library) for the text in the box.
+function saveAutoPlaylist(){
+    const term=query.trim();if(!term)return;
+    const at=plman.CreateAutoPlaylist(plman.PlaylistCount,term,term,SORT_EXPR,1);
+    if(at>=0){error='';plman.ActivePlaylist=at;}
+    else error=HariiroI18n.t('searchFailed');
+    window.Repaint();
+}
 function on_mouse_rbtn_up(x,y){
     const m=window.CreatePopupMenu();
     m.AppendMenuItem(0,1,HariiroI18n.t('searchNow'));
     m.AppendMenuItem(0,2,HariiroI18n.t('paste'));
     m.AppendMenuItem(0,3,HariiroI18n.t('clearSearch'));
+    m.AppendMenuSeparator();
+    m.AppendMenuItem(query.trim()?0:1,4,HariiroI18n.t('saveAutoPlaylist'));
     const choice=HariiroDpi.popup(m,x,y);
     if(choice===1)performSearch();
     else if(choice===2){try{addChars(utils.GetClipboardText());}catch(e){console.log('Clipboard: '+String(e));}}
     else if(choice===3)clearText();
+    else if(choice===4)saveAutoPlaylist();
     return true;
 }
 

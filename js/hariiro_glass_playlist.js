@@ -10,11 +10,14 @@ include('hariiro_glass_drop.js');
 include('hariiro_dpi.js');
 include('hariiro_paint_cache.js');
 include('hariiro_drop_fix.js');
+include('hariiro_shortcuts.js');
 include('hariiro_undo.js');
+include('hariiro_history.js');
 const VK_UP=0x26, VK_DOWN=0x28, VK_RETURN=0x0D, VK_DELETE=0x2e, VK_HOME=0x24, VK_END=0x23;
 const VK_PRIOR=0x21, VK_NEXT=0x22, VK_A=0x41, VK_ESCAPE=0x1b;
 const MK_CONTROL=8, MK_SHIFT=4;
 const glassUndo=HariiroUndo.create(()=>window.Repaint()); // Round 24: undo a track removal
+const trackHistory=HariiroHistory.create(glassUndo,()=>{refreshAfterEdit();window.Repaint();}); // Round 54: every change of a playlist
 const HEADER_H=132, ROW_H=39, GROUP_GAP=4, BORDER_X=6;
 const COVER_SIZE=90, REFLECTION_HEIGHT=21;
 const DT=0x8024; // single-line + vertical centre + ellipsis
@@ -401,6 +404,20 @@ function selectTrack(i,mask){
     plman.SetPlaylistFocusItem(p,i);window.Repaint();
 }
 function reveal(i){let n=trackNodes[i];if(!n){build();n=trackNodes[i];}if(!n)return;if(n.y<scroll)scroll=n.y; else if(n.y+n.h>scroll+HariiroDpi.height())scroll=n.y+n.h-HariiroDpi.height();clampScroll();}
+// A row of a collapsed album has no node: its album opens.
+function openGroupOf(i){const d=data[i];if(d&&groupCollapsed.has(d.group)){groupCollapsed.delete(d.group);build();}}
+// Round 50: foobar2000's own "Cursor follows playback" (it moves focus and selection itself). As in its list, a
+// track in view does not move the list, one out of view comes to the middle. Another playlist is left alone.
+function followPlaying(){
+    try{
+        if(!fb.CursorFollowPlayback||scrollingThumb)return;
+        const loc=plman.GetPlayingItemLocation(),i=loc&&loc.IsValid?loc.PlaylistItemIndex:-1;
+        if(i<0||loc.PlaylistIndex!==current())return;
+        openGroupOf(i);
+        const n=trackNodes[i],h=HariiroDpi.height();
+        if(n&&(n.y<scroll||n.y+n.h>scroll+h)){cancelTip();scroll=n.y-(h-n.h)/2;clampScroll();}
+    }catch(e){console.log('Hariiro follow: '+String(e));}
+}
 function toggleGroup(k){cancelTip();if(groupCollapsed.has(k))groupCollapsed.delete(k);else groupCollapsed.add(k);hover=-1;build();}
 function on_mouse_lbtn_down(x,y,mask){
     cancelTip();
@@ -498,39 +515,48 @@ function on_mouse_move(x,y,mask){
 }
 function on_mouse_leave(){if(!scrollingThumb){cancelTip();hover=-1;hoverAction='';window.Repaint();}}
 function on_mouse_wheel(step){cancelTip();scroll=clamp(scroll-step*ROW_H*3,0,maxScroll());window.Repaint();}
-function removeFromCurrentPlaylist(){
+// The list on screen can be changed: an ordinary playlist, not a view of the library or a locked one.
+function editableHere(){
  const p=current(),name=String(p>=0?plman.GetPlaylistName(p):'');
  const editable=String(panelsui.GetVariable(HariiroShared.PVAR.sidebarEditable,''));
  if(p<0 || !editable || name!==editable ||
     String(panelsui.GetVariable(HariiroShared.PVAR.navMode,'library'))!=='library'||
-    plman.IsPlaylistLocked(p))return false;
+    plman.IsPlaylistLocked(p))return -1;
+ return p;
+}
+// Round 53: why Delete, Ctrl+X or Ctrl+V does nothing here.
+function sayNotEditable(){
+ const p=current();
+ glassUndo.say(HariiroI18n.t(p>=0&&plman.IsPlaylistLocked(p)&&String(plman.GetPlaylistName(p))===String(panelsui.GetVariable(HariiroShared.PVAR.sidebarEditable,''))?'playlistLocked':'viewNotEditable'));
+ return true;
+}
+function removeFromCurrentPlaylist(){
+ const p=editableHere();
+ return p<0?sayNotEditable():removeSelected(p);
+}
+function removeSelected(p){
  const selected=plman.GetPlaylistSelectedItems(p);
  if(!selected||!selected.Count)return false;
- // Round 24: keep the removed entries with their old indices for the undo notice / Ctrl+Z.
- const all=plman.GetPlaylistItems(p),removed=[];
- for(let i=0;i<all.Count;i++)if(plman.IsPlaylistItemSelected(p,i))removed.push({i,h:all.Item(i)});
- plman.UndoBackup(p);
- plman.RemovePlaylistSelection(p,false); // never delete the source audio.
- glassUndo.offer(HariiroI18n.t('tracksRemoved')+' '+removed.length,()=>restoreTracks(name,removed));
+ // Round 24: undo notice / Ctrl+Z; round 54: js/hariiro_history.js.
+ trackHistory.own(p,HariiroI18n.t('tracksRemoved')+' '+selected.Count,()=>{
+  plman.UndoBackup(p);
+  plman.RemovePlaylistSelection(p,false); // never delete the source audio.
+ });
  refreshAfterEdit();window.Repaint();return true;
 }
-// Puts removed entries back at their old indices (ascending) and selects them.
-// The sidebar sees the marker and does not treat it as an import (dedup / sort).
-function restoreTracks(name,removed){
- const p=plman.FindPlaylist(name);
- if(p<0||plman.IsPlaylistLocked(p))throw new Error(HariiroI18n.t('playlistLocked'));
- try{panelsui.SetVariable(HariiroShared.PVAR.undoRestore,JSON.stringify({name:String(name),at:Date.now()}));}catch(e){}
- plman.UndoBackup(p);
- plman.ClearPlaylistSelection(p);
- for(const r of removed){
-  const one=fb.CreateHandleList();one.Add(r.h);
-  plman.InsertPlaylistItems(p,Math.min(r.i,plman.PlaylistItemCount(p)),one,true);
- }
- const ids=removed.map(r=>r.i).filter(i=>i<plman.PlaylistItemCount(p));
- plman.ClearPlaylistSelection(p);plman.SetPlaylistSelection(p,ids,true);
- if(ids.length)plman.SetPlaylistFocusItem(p,ids[0]);
- if(p!==plman.ActivePlaylist)plman.ActivePlaylist=p;
- refreshAfterEdit();window.Repaint();
+// Round 53: Ctrl+C / X / V with foobar2000's clipboard. Pasted tracks come in as dropped ones do (sorted, no duplicates).
+function copySelected(cut){
+ const p=current(),sel=p>=0?plman.GetPlaylistSelectedItems(p):null;
+ if(!sel||!sel.Count)return true;
+ if(cut&&editableHere()<0)return sayNotEditable();
+ return fb.CopyHandleListToClipboard(sel)===false||!cut||removeSelected(p);
+}
+function pasteTracks(){
+ const p=editableHere();
+ if(p<0)return sayNotEditable();
+ const items=fb.CheckClipboardContents()?fb.GetClipboardContents(window.ID):null;
+ if(items&&items.Count){plman.UndoBackup(p);plman.InsertPlaylistItems(p,plman.PlaylistItemCount(p),items);}
+ return true;
 }
 function on_mouse_rbtn_up(x,y){
     const n=nodeAt(y),p=current();
@@ -551,9 +577,8 @@ function on_mouse_rbtn_up(x,y){
     }catch(e){console.log('Hariiro context menu: '+e);return false;}
 }
 function on_key_down(key){
-    if(HariiroUndo.isUndoKey(key)){
-        try{return glassUndo.keyUndo();}catch(e){console.log('Hariiro undo: '+String(e));return true;}
-    }
+    if(HariiroShortcuts.taken(key))return HariiroShortcuts.pass(key); // foobar2000 runs the owner's command
+    try{trackHistory.look(current());const done=glassUndo.key(key);if(done!==null)return done;}catch(e){console.log('Hariiro undo: '+String(e));return true;}
     const p=current();if(p<0)return false;
     const focus=plman.GetPlaylistFocusItemIndex(p);
     if(key===VK_RETURN&&focus>=0){plman.ExecutePlaylistDefaultAction(p,focus);return true;}
@@ -566,6 +591,12 @@ function on_key_down(key){
             if(anchor<0)anchor=Math.max(0,focus);
         }
         window.Repaint();return true;
+    }
+    if(utils.IsKeyPressed(0x11)&&!utils.IsKeyPressed(0x10)&&!utils.IsKeyPressed(0x12)){
+        try{
+            if(key===0x43||key===0x58)return copySelected(key===0x58);
+            if(key===0x56)return pasteTracks();
+        }catch(e){console.log('Hariiro clipboard: '+String(e));return true;}
     }
     if(key===VK_ESCAPE){plman.ClearPlaylistSelection(p);anchor=-1;window.Repaint();return true;}
     if(key===VK_DELETE){return removeFromCurrentPlaylist();}
@@ -594,11 +625,7 @@ function on_notify_data(name,info){
     // Rebuild before reveal: playlist-switch callbacks can arrive after
     // the parent navigator issues its explicit reveal notification.
     build();
-    const node=trackNodes[loc.PlaylistItemIndex];
-    if(node&&groupCollapsed.has(node.group)){
-        groupCollapsed.delete(node.group);
-        build();
-    }
+    openGroupOf(loc.PlaylistItemIndex);
     reveal(loc.PlaylistItemIndex);
     window.Repaint();
 }
@@ -610,15 +637,22 @@ function on_size(){
  if(settleTimer)window.ClearTimeout(settleTimer);
  settleTimer=window.SetTimeout(()=>{settleTimer=0;window.Repaint();},700);
 }
-function on_playlist_switch(){cancelTip();scroll=0;hover=-1;hoverAction='';refreshAfterEdit();}
-function on_playlists_changed(){refreshAfterEdit();}
-function on_playlist_items_added(p){if(p===current()){clearImportMessage();refreshAfterEdit();}else {refreshFavoriteKeys();window.Repaint();}}
-function on_playlist_items_removed(p){if(p===current())refreshAfterEdit();else {refreshFavoriteKeys();window.Repaint();}}
-function on_playlist_items_reordered(p){if(p===current())refreshAfterEdit();}
+function on_playlist_switch(){cancelTip();scroll=0;hover=-1;hoverAction='';refreshAfterEdit();followPlaying();}
+function noteChange(p){try{trackHistory.look(p);}catch(e){console.log('Hariiro history: '+String(e));}}
+function on_playlists_changed(){try{trackHistory.lists();}catch(e){}refreshAfterEdit();}
+function on_playlist_items_added(p){noteChange(p);if(p===current()){clearImportMessage();refreshAfterEdit();}else {refreshFavoriteKeys();window.Repaint();}}
+function on_playlist_items_removed(p){noteChange(p);if(p===current())refreshAfterEdit();else {refreshFavoriteKeys();window.Repaint();}}
+function on_playlist_items_reordered(p){noteChange(p);if(p===current())refreshAfterEdit();}
 function on_playlist_items_selection_change(){window.Repaint();}
 function on_item_focus_change(){window.Repaint();}
 function on_metadb_changed(){refreshAfterEdit();}
-function on_playback_new_track(){window.Repaint();}
+// The playing track's place is not known yet inside this callback (GetPlayingItemLocation: not valid).
+let followTimer=0;
+function on_playback_new_track(){
+ if(followTimer)window.ClearTimeout(followTimer);
+ followTimer=window.SetTimeout(()=>{followTimer=0;followPlaying();window.Repaint();},50);
+ window.Repaint();
+}
 function on_playback_stop(){window.Repaint();}
 function on_playback_time(){ /* no repeated repaint needed for static row state */ }
 function on_colours_changed(){window.Repaint();}

@@ -12,6 +12,7 @@ include('hariiro_scratch_views.js');
 include('hariiro_dedup_tracker.js');
 include('hariiro_import_staging.js');
 include('hariiro_sidebar_drop.js');
+include('hariiro_shortcuts.js');
 include('hariiro_undo.js');
 include('hariiro_dpi.js');
 include('hariiro_paint_cache.js');
@@ -382,9 +383,9 @@ function loadSortedView(source,name) {
         plman.ClearPlaylist(dest);
         if(sorted.Count) plman.InsertPlaylistItems(dest,0,sorted);
         // The native classic playlist cannot intercept external file drops. An
-        // AddItems lock keeps an Artist/Music Library working copy read-only;
+        // lock keeps an Artist/Music Library working copy read-only (round 54: Edit > Clear too);
         // playlist mode selects real user playlists, which stay editable.
-        try{plman.SetPlaylistLockedActions(dest,['AddItems']);}
+        try{plman.SetPlaylistLockedActions(dest,HariiroShared.VIEW_LOCK);}
         catch(e){console.log('Hariiro scratch import protection unavailable: '+String(e));}
         plman.ActivePlaylist=dest;
     } finally { loadingView=false; }
@@ -598,7 +599,7 @@ function confirmRemove(item,x=20,y=20){
 }
 // Round 24: removes the given ordinary playlists as ONE undoable action. Rows that
 // cannot go (playing, locked, referenced by the queue) stay; error says so.
-function removePlaylists(items){
+function removePlaylists(items,again){
  const remove=typeof plman.RemovePlaylist==='function'?'RemovePlaylist':
    typeof plman.RemovePlaylistSwitch==='function'?'RemovePlaylistSwitch':'';
  if(!remove)throw new Error(HariiroI18n.t('cannotDeleteApi'));
@@ -616,7 +617,8 @@ function removePlaylists(items){
  if(!removed.length){if(ok.length)throw new Error(HariiroI18n.t('cannotDeleteRefused'));window.Repaint();return 0;}
  const text=removed.length===1?HariiroI18n.t('playlistDeleted')+' '+removed[0].name:
    HariiroI18n.t('playlistsDeleted')+' '+removed.length;
- sidebarUndo.offer(text,()=>restorePlaylists(removed));
+ let back=[];
+ sidebarUndo.offer(text,()=>{back=restorePlaylists(removed);},()=>removePlaylists(entries().filter(e=>editablePlaylistRow(e)&&back.includes(e.name)),true),again===true);
  window.Repaint();
  return removed.length;
 }
@@ -625,6 +627,7 @@ function restorePlaylists(list){
  const back=list.slice().sort((a,b)=>a.index-b.index).map(restorePlaylist);
  if(back.length>1){multi=new Set(back);multiMode=true;}
  window.Repaint();
+ return back;
 }
 // Delete key: the multi-selection, else the active ordinary playlist.
 function deleteSelectedPlaylists(){
@@ -658,9 +661,17 @@ function extendSelection(i,mask){
  return true;
 }
 function clearMulti(){multi.clear();multiMode=false;multiAnchor='';}
+function renameRow(row){
+ const name=askPlaylistName(HariiroI18n.t('newName'),HariiroI18n.t('renamePlaylist'),row.name);
+ if(!name||name===row.name)return;
+ if(plman.FindPlaylist(name)>=0)throw new Error(HariiroI18n.t('playlistExists'));
+ if(!plman.RenamePlaylist(row.index,name))throw new Error(HariiroI18n.t('playlistRenameFailed'));
+ if(watchName===row.name)setEditable(row.index);
+}
 function on_key_down(key){
+ if(HariiroShortcuts.taken(key))return HariiroShortcuts.pass(key);
  try{
-  if(HariiroUndo.isUndoKey(key))return sidebarUndo.keyUndo();
+  const done=sidebarUndo.key(key);if(done!==null)return done;
   if(key===VK_DELETE)return deleteSelectedPlaylists();
  }catch(e){error=HariiroI18n.t('playlistFailed')+': '+String(e);console.log(error);window.Repaint();return true;}
  return false;
@@ -704,6 +715,8 @@ function on_mouse_rbtn_up(x,y){
   }
   if(row&&row.kind==='library'){menu.AppendMenuItem(0,7,HariiroI18n.t('musicFolders'));menu.AppendMenuSeparator();}
   menu.AppendMenuItem(0,1,HariiroI18n.t('createPlaylist'));
+  const searched=row&&row.kind==='fixedSearch'?String(panelsui.GetVariable(HariiroShared.PVAR.searchQuery,'')||'').trim():'';
+  if(row&&row.kind==='fixedSearch')menu.AppendMenuItem(searched?0:1,8,HariiroI18n.t('saveAutoPlaylist'));
   if(editablePlaylistRow(row)){
    menu.AppendMenuSeparator();
    menu.AppendMenuItem(0,2,HariiroI18n.t('renamePlaylist'));
@@ -721,13 +734,13 @@ function on_mouse_rbtn_up(x,y){
    dedup.refresh(p);
    plman.ActivePlaylist=p;setEditable(p);picked=entries().findIndex(e=>e.index===p);
   }else if(cmd===2&&editablePlaylistRow(row)){
-   const name=askPlaylistName(HariiroI18n.t('newName'),HariiroI18n.t('renamePlaylist'),row.name);
-   if(name&&name!==row.name){
-    if(plman.FindPlaylist(name)>=0)throw new Error(HariiroI18n.t('playlistExists'));
-    if(!plman.RenamePlaylist(row.index,name))throw new Error(HariiroI18n.t('playlistRenameFailed'));
-    if(watchName===row.name)setEditable(row.index);
-   }
+   renameRow(row);
   }else if(cmd===7)openMusicFolders();
+  else if(cmd===8){ // Round 63: as in the search box
+   const at=plman.CreateAutoPlaylist(plman.PlaylistCount,searched,searched,SORT_EXPR,1);
+   if(at<0)throw new Error(HariiroI18n.t('searchFailed'));
+   plman.ActivePlaylist=at;
+  }
   else if(cmd===3&&editablePlaylistRow(row)){
    if(multiMode&&multi.has(row.name))deleteSelectedPlaylists();else confirmRemove(row,x,y);
   }

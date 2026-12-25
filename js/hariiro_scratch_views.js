@@ -80,10 +80,15 @@ var HariiroScratchViews=(function(){
     try{
      if(plman.RemovePlaylist(idx)!==false){owned.delete(name);removed++;continue;}
     }catch(e){console.log('Hariiro scratch cleanup skipped: '+String(e));}
-    if(relock){try{plman.SetPlaylistLockedActions(idx,['AddItems']);}catch(e){}}
+    if(relock){try{plman.SetPlaylistLockedActions(idx,HariiroShared.VIEW_LOCK);}catch(e){}}
    }
    save();return removed;
   }finally{pruning=false;}
+ }
+ // Locks end with foobar2000: the views left from the last run are locked again (round 55).
+ for(const name of owned){
+  try{const p=plman.FindPlaylist(name);if(p>=0&&!plman.IsPlaylistLocked(p))plman.SetPlaylistLockedActions(p,HariiroShared.VIEW_LOCK);}
+  catch(e){console.log('Hariiro view lock: '+String(e));}
  }
  return Object.freeze({isOwned,claim,prune});
 })();

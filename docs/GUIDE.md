@@ -95,8 +95,17 @@ Click a panel first so that it has the keyboard focus.
 | Esc | Clear the selection | | |
 | Delete | Remove from the playlist | Remove the playlists | |
 | Ctrl + Z | Undo | Undo | Undo |
+| Ctrl + Y | Redo | Redo | Redo |
+| Ctrl + C, Ctrl + X, Ctrl + V | Copy, cut, paste tracks | | |
 
-Delete never deletes your music files. Each panel can undo its last 20 removals, and a notice with
+Undo and redo go back and forth in the order things happened, across all your playlists and the queue: also sorting, added
+tracks and changes made from foobar2000's own menus. Inside a playlist foobar2000's own history is used.
+
+foobar2000's own keyboard shortcuts (Preferences > Keyboard Shortcuts) work in both interfaces, its defaults and the ones
+you assign. When one is also in this table, yours wins; remove it there to get the table's back. A key you give to
+foobar2000's Edit > Undo or Redo runs this undo / redo.
+
+Delete never deletes your music files. Each panel can undo its last 50 changes, and a notice with
 an **Undo** button appears for 8 seconds.
 
 ## Drag and drop

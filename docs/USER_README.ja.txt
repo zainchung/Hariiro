@@ -1,33 +1,44 @@
-Hariiro — version 1.0.5 (2026-12-20) — 日本語の説明
+Hariiro — version 1.0.6 (2026-12-25) — 日本語の説明
 
-foobar2000 用の透明な「ガラス」スキンです。
+foobar2000 用の透明な「ガラス」スキンです。このファイルはクラシックスキンの説明です。
+同じ ZIP の Web UI については Hariiro-WebUI-README.ja.txt をご覧ください。
 
 ライセンス：MIT License（このパッケージの LICENSE を参照）。Copyright (c) 2026 zainchung。
 スクリプト、レイアウト、壁紙を含む同梱のすべての画像に適用されます。
 
 動作環境
-- foobar2000 v2、64 ビット（2.26.3 で確認）。通常インストール版・ポータブル版のどちらでも可：
+- foobar2000 v2、64 ビット（2.26.3 と 2.26.5 で確認）。通常インストール版・ポータブル版のどちらでも可：
   https://www.foobar2000.org/（同梱していません。ライセンス上、再配布できるのは
   改変していないインストーラーだけです）
-- Panels UI (reborn) 1.31.0、JS Panel (foo_js_panel) 1.17.3、OpenLyrics 1.14：components\ に同梱
+- Panels UI (reborn) 1.36.2、JS Panel (foo_js_panel) 1.21.0、OpenLyrics 1.14：components\ に同梱
   （MIT ライセンス、THIRD-PARTY-NOTICES.txt を参照）。インストーラーが追加します
 - 任意：ESLyric (x64)。デスクトップ歌詞と歌詞検索に使います。作者が再配布の
   ライセンスを示していないため ZIP には含めていません。インストーラーが公式リリース
   ページ github.com/ESLyric/release からダウンロードするか尋ねます
 
 ZIP の中身
-- Hariiro\                 スキンフォルダー
+- Hariiro\                 クラシックスキン（このファイルの対象）
+- webview-ui\              Web UI（Hariiro-WebUI-README.ja.txt を参照）
 - Install-Hariiro.cmd      インストーラー（処理は Install-Hariiro.ps1 が行います）
 - components\              Panels UI (reborn)、JS Panel、OpenLyrics、およびそのライセンス
 - defaults\                歌詞の設定（OpenLyrics や ESLyric にまだ設定がないときだけ使用）
 - Hariiro-lyric-settings.txt  同じ設定を手動で行うための説明
 - preview\                 スクリーンショット
+- switch-page\             予備のページ（下を参照）
+
+予備のページ（クラシックスキンだけを入れた場合）
+- foobar2000 の画面の一覧には「Web UI (JS Panel)」も表示されます。Web UI を入れずにこれを選ぶと、
+  ウィンドウにメニューがなく、元に戻すのが難しくなります。そこでインストーラーは
+  <profile>\webview-ui\zz-hariiro-switch に小さなページを置きます。foobar2000 の設定を開く
+  ボタンがあり、元の画面に戻せます。普段は表示されず、通信もしません。
+- 不要ならこのフォルダーを削除できます。ほかの Web ページの画面がある場合は入りません。
 
 インストール
 1. foobar2000 をインストールして一度起動します。（すでに foobar2000 を使っている
    場合は、先に profile、特に playlists-v2.0 フォルダーをバックアップしてください。）
-2. ZIP 全体を任意のフォルダーに展開し、Install-Hariiro.cmd をダブルクリックします。
-   foobar2000 を見つけ、終了する前に確認し、Panels UI (reborn)、JS Panel、
+2. ZIP 全体を任意のフォルダーに展開し、Install-Hariiro.cmd をダブルクリックして、
+   「クラシックスキン」にチェックを入れて（Web UI と両方でも可）「インストール」を
+   クリックします。foobar2000 を見つけ（なければ公式サイトからダウンロードでき）、起動中なら終了し、Panels UI (reborn)、JS Panel、
    OpenLyrics がなければ追加し、Panels UI と JS Panel は古ければ更新し（古い DLL は
    バックアップとして残します）、
    ESLyric がなければダウンロードするか尋ね、Hariiro\ を
@@ -41,7 +52,7 @@ ZIP の中身
 3. コンポーネント追加後の初回起動では、2 回クリックします：
    a. 「New user interface module(s) found」で「Panels UI (reborn)」を選び、OK。
    b. Panels UI は最初に独自のレイアウトウィザードを開くので、「閉じる」をクリックします。メニューの
-      View > Panels UI > スキン（英語表示では Skins、最後の項目）> Hariiro を選びます。foobar2000 は
+      View > Panels UI > スキン（英語表示では Skins、下の方の項目）> Hariiro を選びます。foobar2000 は
       この選択を記憶します。
 
 手動インストール（インストーラーを使わない場合）：3 つのコンポーネントを入れ
@@ -61,9 +72,11 @@ ZIP の中身
   「Automatically search remote sources...」のチェックを外します。
 - ESLyric がある場合は、保存済みの歌詞を読み、デスクトップ歌詞を表示するだけです。ESLyric 自身の
   オンライン検索は無効になっています。
-- すでに OpenLyrics や ESLyric に独自の設定がある場合は、置き換える前にインストーラーが一度確認
-  します（フォントや色も含めてすべて置き換わり、古いファイルは残ります）。必要な項目だけ変えたい
-  ときは置き換えずに、Hariiro-lyric-settings.txt（インストール後のスキンフォルダーにもあります）を
+- 最初からオンライン検索をしない場合：インストール時に「歌詞を自動でオンライン検索」のチェックを
+  外します。
+- OpenLyrics や ESLyric に独自の設定がある場合は、そのまま残ります。「おすすめの歌詞設定に変更」に
+  チェックを入れたときだけ、フォントや色も含めてすべて置き換わります（古いファイルは残ります）。
+  必要な項目だけ変えたいときは、Hariiro-lyric-settings.txt（インストール後のスキンフォルダーにもあります）を
   ご覧ください。
 
 言語の切り替え
@@ -149,9 +162,14 @@ ZIP の中身
 - シークバーと音量：クリックまたはドラッグ。マウスホイールで 5 秒 / 2.5 dB ずつ。
 元に戻すとキーボード
 - プレイリスト、曲、キューの項目を削除すると、8 秒間「元に戻す」通知が出ます。
-- Ctrl+Z で直前の削除を元に戻します（続けて押すとさらに前へ、パネルごとに最大
-  20 回）。フォーカスがサイドバー、中央リスト、キューにあるときに使えます。検索
-  ボックスでは使えません。
+- Ctrl+Z で元に戻し、Ctrl+Y でやり直します。プレイリストやキューをまたいで、操作した
+  順番どおりに動きます（曲の削除・追加・並べ替え、プレイリストの削除）。フォーカスが
+  サイドバー、中央リスト、キューにあるときに使えます。検索ボックスでは使えません。
+- 中央リスト：Ctrl+C / Ctrl+X / Ctrl+V で曲をコピー、切り取り、貼り付け。
+- foobar2000 自身のショートカットキーも、初期設定・自分で割り当てたもの（Preferences >
+  Keyboard Shortcuts）ともに使えます。スキンのキーと重なる場合は、割り当てたキーが優先です。
+- リストを再生に追従させる：☰ > foobar2000 メインメニュー > Playback > Cursor follows
+  playback。
 - Delete：選択したプレイリスト（サイドバー）または選択曲（中央リスト）を削除。
 
 機能

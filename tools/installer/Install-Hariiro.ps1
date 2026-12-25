@@ -1,12 +1,15 @@
 <#
 Hariiro installer. Shipped at the top of the Hariiro ZIP, next to the Hariiro\ skin folder.
-Double-click Install-Hariiro.cmd, or run:
+Double-click Install-Hariiro.cmd for a window (Install-Hariiro-Window.ps1 asks, this script installs), or run:
   powershell -NoProfile -ExecutionPolicy Bypass -File Install-Hariiro.ps1 [-FoobarDir <folder with foobar2000.exe>] [-Yes] [-NoStart]
-                                                                          [-ESLyric | -NoESLyric] [-Interface Web|Classic]
-                                                                          [-LyricSettings Change|Keep]
+                                                                          [-ESLyric | -NoESLyric] [-Interface Web|Classic|Both]
+                                                                          [-LyricSettings Change|Keep] [-OfflineLyrics] [-GetFoobar]
 
 What it does, and nothing else:
   1. finds foobar2000 (-FoobarDir, else the running foobar2000.exe, else the standard install folders);
+     when there is none, asks whether to download it (-GetFoobar: yes; with -Yes alone it is not):
+     the current 64-bit installer from www.foobar2000.org, started only when its digital signature is
+     valid and foobar2000's own. That installer asks its own questions; this one goes on after it;
   2. closes foobar2000 (asks first; playback stops);
   3. copies each component in .\components\<name>\ to <profile>\user-components-x64\<name>\
      when foobar2000 does not have it yet, or has an older version (the old DLL is kept as
@@ -22,34 +25,82 @@ What it does, and nothing else:
   5. starts foobar2000 and says what to choose on its first start.
 It never edits foobar2000's configuration or playlists (but see the lyric components below).
 
-A ZIP with both interfaces (webview-ui\hariiro\ beside Hariiro\): the installer first asks which one
-(-Interface: not asked; -Yes: the one already installed, else the Web UI) and installs only that one and
+A ZIP with both interfaces (webview-ui\hariiro\ beside Hariiro\): the installer first asks which one, or both
+(-Interface: not asked; -Yes: what is already installed, else the Web UI) and installs only that and
 its components. The other one, when installed before, stays. For the Web UI, step 4 copies
 webview-ui\hariiro\ to <profile>\webview-ui\hariiro (an existing one is first copied to
 .hariiro.backup-<time>; pictures added to it stay).
 
 Lyrics, with either interface: OpenLyrics is one of the components, and each lyric component (OpenLyrics,
-ESLyric) that has no settings yet gets the ones in .\defaults\: OpenLyrics then finds lyrics online. Where OpenLyrics or ESLyric has settings already that differ from the
+ESLyric) that has no settings yet gets the ones in .\defaults\: OpenLyrics then finds lyrics online (-OfflineLyrics: OpenLyrics gets none; it
+searches only beside its own lyric panel then, which Hariiro does not have). Where OpenLyrics or ESLyric has settings already that differ from the
 recommended ones, it asks once, for each, whether to replace them (-LyricSettings: not asked; -Yes: kept).
 The whole file is replaced, the old one is kept as <name>.backup-<time>: foobar2000 refuses a file with
 single values changed ("Corrupted configuration file", it holds a checksum).
 Hariiro-lyric-settings.txt, copied into the interface's folder, says how to set them by hand.
+
+For the window: -Status only looks, and writes what it finds to -ResultFile (JSON); otherwise -ResultFile
+gets what was done and what is left to do in foobar2000.
 #>
-param([string]$FoobarDir, [switch]$Yes, [switch]$NoStart, [switch]$ESLyric, [switch]$NoESLyric, [ValidateSet('', 'Web', 'Classic')][string]$Interface = '',
-  [ValidateSet('', 'Change', 'Keep')][string]$LyricSettings = '')
+param([string]$FoobarDir, [switch]$Yes, [switch]$NoStart, [switch]$ESLyric, [switch]$NoESLyric, [ValidateSet('', 'Web', 'Classic', 'Both')][string]$Interface = '',
+  [ValidateSet('', 'Change', 'Keep')][string]$LyricSettings = '',
+  [switch]$OfflineLyrics, [switch]$GetFoobar, [switch]$Status, [string]$ResultFile = '')
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $hasWeb = Test-Path (Join-Path $here 'webview-ui\hariiro\index.html')
 $hasClassic = Test-Path (Join-Path $here 'Hariiro\main.txt')
 
+function Write-Result($value) {
+  if ($ResultFile) { [System.IO.File]::WriteAllText($ResultFile, ($value | ConvertTo-Json -Depth 4)) }
+}
+# A 32-bit foobar2000 cannot load the components. A file that is no program at all counts as 64-bit.
+function Test-Foobar([string]$folder) {
+  $file = Join-Path $folder 'foobar2000.exe'
+  if (-not (Test-Path -LiteralPath $file)) { return $false }
+  $stream = [System.IO.File]::Open($file, 'Open', 'Read', 'ReadWrite')
+  try {
+    $b = New-Object byte[] 4096
+    $n = $stream.Read($b, 0, 4096)
+    if ($n -lt 64) { return $true }
+    $pe = [BitConverter]::ToInt32($b, 60)
+    return $pe -lt 0 -or $pe + 6 -gt $n -or [BitConverter]::ToUInt16($b, $pe + 4) -ne 0x14c
+  } finally { $stream.Dispose() }
+}
 function Find-Foobar {
   if ($FoobarDir) { return $FoobarDir }
-  $p = Get-Process foobar2000 -ErrorAction SilentlyContinue | Where-Object { $_.Path } | Select-Object -First 1
-  if ($p) { return Split-Path -Parent $p.Path }
-  foreach ($d in "$env:ProgramFiles\foobar2000", "${env:ProgramFiles(x86)}\foobar2000", "$env:LOCALAPPDATA\Programs\foobar2000") {
-    if ($d -and (Test-Path (Join-Path $d 'foobar2000.exe'))) { return $d }
-  }
+  $places = @(Get-Process foobar2000 -ErrorAction SilentlyContinue | Where-Object { $_.Path } | ForEach-Object { Split-Path -Parent $_.Path })
+  $places += "$env:ProgramFiles\foobar2000", "${env:ProgramFiles(x86)}\foobar2000", "$env:LOCALAPPDATA\Programs\foobar2000"
+  # Installed elsewhere: the entry in Windows' list of installed apps.
+  $places += Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\foobar2000*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\foobar2000*', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\foobar2000*' -ErrorAction SilentlyContinue |
+    ForEach-Object { if ($_.InstallLocation) { $_.InstallLocation.Trim('"') } elseif ($_.UninstallString -match '^"?(.+?)\\[^\\]+\.exe') { $Matches[1] } }
+  foreach ($d in $places) { if ($d -and (Test-Foobar $d)) { return $d } }
   return $null
+}
+# foobar2000 itself: its own installer, from its own site. HARIIRO_FOOBAR_PAGE replaces the page in the offline tests.
+function Install-Foobar {
+  $page = if ($env:HARIIRO_FOOBAR_PAGE) { $env:HARIIRO_FOOBAR_PAGE } else { 'https://www.foobar2000.org/windows' }
+  $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('hariiro-foobar2000-' + [guid]::NewGuid().ToString('N'))
+  try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $wc = New-Object System.Net.WebClient
+    $wc.Headers['User-Agent'] = 'Hariiro-installer'
+    $link = [regex]::Matches($wc.DownloadString($page), 'href="([^"]*/foobar2000-x64_v(\d+(?:\.\d+)+)\.exe)"') |
+      Sort-Object { [version]$_.Groups[2].Value } -Descending | Select-Object -First 1
+    if (-not $link) { throw 'no 64-bit installer found on www.foobar2000.org' }
+    $url = New-Object Uri ((New-Object Uri $page), $link.Groups[1].Value)
+    if (-not $env:HARIIRO_FOOBAR_PAGE -and ($url.Scheme -ne 'https' -or $url.Host -notmatch '^(www\.)?foobar2000\.org$')) { throw "unexpected download address $url" }
+    "foobar2000: downloading $($link.Groups[2].Value) from $($url.Host)"
+    $null = New-Item -ItemType Directory -Force $tmp
+    $file = Join-Path $tmp "foobar2000-x64_v$($link.Groups[2].Value).exe"
+    $wc.Headers['User-Agent'] = 'Hariiro-installer'
+    $wc.DownloadFile($url, $file)
+    $sign = Get-AuthenticodeSignature $file
+    if ($sign.Status -ne 'Valid' -or $sign.SignerCertificate.Subject -notmatch '(^|, )O="?(Illustrate|Piotr Paw|Peter Paw)') { throw 'the download has no valid digital signature of foobar2000' }
+    'foobar2000: its installer is open, please go through it'
+    Start-Process -FilePath $file -Wait
+  } finally {
+    Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+  }
 }
 # A backup name that does not exist yet (two runs in the same second used to collide).
 function New-BackupPath([string]$path) {
@@ -79,53 +130,56 @@ function Test-WebView2 {
   }
   return $false
 }
-# Which interface, from a ZIP with both: $true = Web UI.
-function Select-Web {
-  if (-not $hasWeb) { return $false }
-  if (-not $hasClassic) { return $true }
-  if ($Interface) { return $Interface -eq 'Web' }
+# Which interfaces, from a ZIP with both: 'Web', 'Classic' or the two. An update keeps to what is there.
+function Select-Interfaces {
+  if (-not $hasWeb) { return 'Classic' }
+  if (-not $hasClassic) { return 'Web' }
+  if ($Interface -eq 'Both') { return 'Web', 'Classic' }
+  if ($Interface) { return $Interface }
   $runtime = Test-WebView2
-  if ($Yes) {
-    if (Test-Path (Join-Path $profileDir 'webview-ui\hariiro\index.html')) { return $true }
-    return $runtime -and -not (Test-Path (Join-Path $profileDir 'foo_ui_panels-skins\Hariiro\main.txt'))
-  }
-  $default = if ($runtime) { '1' } else { '2' }
+  $known = @(if ($installed.web) { 'Web' }; if ($installed.classic) { 'Classic' })
+  if (-not $known) { $known = @(if ($runtime) { 'Web' } else { 'Classic' }) }
+  if ($Yes) { return $known }
+  $default = if ($known.Count -eq 2) { '3' } elseif ($known[0] -eq 'Web') { '1' } else { '2' }
   $lang = (Get-UICulture).Name
   $text = if ($lang -like 'zh*') { @(
-    '选择 Hariiro 的界面（以后重新运行安装程序可以换另一种）：'
+    '选择 Hariiro 的界面（以后可以重新运行安装程序再添加）：'
     ''
-    '  1  Web UI（推荐，测试版）'
+    '  1  Web UI（推荐）'
     '     + 播放时 CPU 占用约为经典版的三分之一，长列表滚动流畅得多'
     '     - 内存多约 35 MB，长时间播放会再增加；不能把歌曲拖到其他程序'
-    '  2  经典皮肤（Panels UI，稳定版）'
+    '  2  经典皮肤（Panels UI）'
+    '  3  两个都装，在 foobar2000 的设置里切换'
     ''
     '  两者都自带 OpenLyrics，自动上网查找歌词（发送歌手、专辑和歌名）。'
     '  两者共用播放列表和收藏；颜色、壁纸等外观设置要在 Web UI 里重新选择。'
-    '没有找到 Microsoft WebView2 Runtime，Web UI 需要它，所以默认选经典皮肤。'
-    '输入 1 或 2，直接回车选') } elseif ($lang -like 'ja*') { @(
-    'Hariiro の画面を選んでください（後でインストーラーをもう一度実行すれば変更できます）：'
+    '没有找到 Microsoft WebView2 Runtime，Web UI 需要它。'
+    '输入 1、2 或 3，直接回车选') } elseif ($lang -like 'ja*') { @(
+    'Hariiro の画面を選んでください（後でインストーラーをもう一度実行すれば追加できます）：'
     ''
-    '  1  Web UI（おすすめ、ベータ版）'
+    '  1  Web UI（おすすめ）'
     '     + 再生中の CPU 使用率がクラシックの約 3 分の 1、長いリストのスクロールもなめらか'
     '     - メモリが約 35 MB 多く、長時間の再生でさらに増加。曲をほかのプログラムへドラッグ不可'
-    '  2  クラシック（Panels UI スキン、安定版）'
+    '  2  クラシック（Panels UI スキン）'
+    '  3  両方。foobar2000 の設定で切り替え'
     ''
     '  どちらも OpenLyrics 付きで、歌詞を自動でオンライン検索します（アーティスト、アルバム、曲名を送信）。'
     '  プレイリストとお気に入りは共通です。色や壁紙などの外観は Web UI で選び直します。'
-    'Microsoft WebView2 Runtime が見つかりません。Web UI に必要なため、クラシックを既定にします。'
-    '1 か 2 を入力、Enter だけなら') } else { @(
-    'Which Hariiro interface? (Run the installer again later to get the other one.)'
+    'Microsoft WebView2 Runtime が見つかりません。Web UI に必要です。'
+    '1、2、3 のどれかを入力、Enter だけなら') } else { @(
+    'Which Hariiro interface? (Run the installer again later to add the other one.)'
     ''
-    '  1  Web UI (recommended, beta)'
+    '  1  Web UI (recommended)'
     '     + about a third of the CPU load of the classic skin while playing, much smoother long lists'
     '     - about 35 MB more memory, growing in long sessions; no dragging of tracks into other'
     '       programs'
-    '  2  Classic skin (Panels UI, stable)'
+    '  2  Classic skin (Panels UI)'
+    '  3  Both; switch in the Preferences of foobar2000'
     ''
     '  Both include OpenLyrics, which finds lyrics online by itself (sends artist, album and title).'
     '  Both share playlists and favourites; colours, wallpaper and other looks are chosen anew in the Web UI.'
-    "Microsoft's WebView2 Runtime was not found. The Web UI needs it, so the classic skin is the default."
-    '1 or 2, Enter for') }
+    "Microsoft's WebView2 Runtime was not found. The Web UI needs it."
+    '1, 2 or 3, Enter for') }
   $n = $text.Count
   Write-Host ''
   $text[0..($n - 3)] | ForEach-Object { Write-Host $_ }
@@ -133,8 +187,9 @@ function Select-Web {
   while ($true) {
     $a = ([string](Read-Host "$($text[$n - 1]) $default")).Trim()
     if (-not $a) { $a = $default }
-    if ($a -eq '1') { return $true }
-    if ($a -eq '2') { return $false }
+    if ($a -eq '1') { return 'Web' }
+    if ($a -eq '2') { return 'Classic' }
+    if ($a -eq '3') { return 'Web', 'Classic' }
   }
 }
 
@@ -197,20 +252,45 @@ if (-not $hasWeb -and -not $hasClassic) {
   throw "Hariiro\main.txt not found next to this script. Extract the whole ZIP first, then run the installer from the extracted folder."
 }
 $dir = Find-Foobar
-if (-not $dir -or -not (Test-Path (Join-Path $dir 'foobar2000.exe'))) {
-  throw 'foobar2000 not found. Start foobar2000 and run the installer again, or pass -FoobarDir "<folder with foobar2000.exe>".'
+if ($Status -and -not $dir -and -not $GetFoobar) { Write-Result @{ foobar = $null; webview2 = (Test-WebView2) }; exit 0 }
+if (-not $dir -and ($GetFoobar -or (-not $Yes -and (Confirm-Step 'foobar2000 was not found. Download its installer from the official site www.foobar2000.org now? (No: start your foobar2000 and run this installer again.)')))) {
+  Install-Foobar
+  $dir = Find-Foobar
+  if ($Status -and -not $dir) { Write-Result @{ foobar = $null; webview2 = (Test-WebView2) }; exit 0 }
 }
+if (-not $dir -or -not (Test-Path (Join-Path $dir 'foobar2000.exe'))) {
+  throw 'foobar2000 (64-bit) not found. Start foobar2000 and run the installer again, or pass -FoobarDir "<folder with foobar2000.exe>".'
+}
+if (-not (Test-Foobar $dir)) { throw "The foobar2000 in $dir is a 32-bit one. Hariiro needs the 64-bit foobar2000 v2." }
 $exe = Join-Path $dir 'foobar2000.exe'
 $portable = Test-Path (Join-Path $dir 'portable_mode_enabled')
 $profileDir = if ($portable) { Join-Path $dir 'profile' } else { Join-Path $env:APPDATA 'foobar2000-v2' }
 "foobar2000: $dir ($(if ($portable) { 'portable' } else { 'installed' }))"
 "profile:    $profileDir"
-$web = Select-Web
-$source = Join-Path $here $(if ($web) { 'webview-ui\hariiro' } else { 'Hariiro' })
-if ($hasWeb -and $hasClassic) { "interface:  $(if ($web) { 'Web UI' } else { 'classic skin (Panels UI)' })" }
+$installed = @{
+  web = Test-Path (Join-Path $profileDir 'webview-ui\hariiro\index.html')
+  classic = Test-Path (Join-Path $profileDir 'foo_ui_panels-skins\Hariiro\main.txt')
+}
+$compDst = Join-Path $profileDir 'user-components-x64'
+$cfgDir = Join-Path $profileDir 'configuration'
+$defaults = Join-Path $here 'defaults'
+if ($Status) {
+  $lyrics = @{} # settings of each lyric component: new (none yet), same (as recommended) or own
+  foreach ($name in 'foo_openlyrics', 'foo_uie_eslyric') {
+    $file = Join-Path $cfgDir "$name.dll.cfg"
+    $lyrics[$name] = if (-not (Test-Path $file)) { 'new' } elseif (Test-LyricsDiffer $name ([System.IO.File]::ReadAllBytes($file))) { 'own' } else { 'same' }
+  }
+  Write-Result @{ foobar = $dir; profile = $profileDir; web = $installed.web; classic = $installed.classic; webview2 = (Test-WebView2); lyrics = $lyrics
+    eslyric = (Test-Path (Join-Path $compDst 'foo_uie_eslyric\foo_uie_eslyric.dll')) -or (Test-Path (Join-Path $dir 'components\foo_uie_eslyric.dll'))
+    running = [bool](Get-Process foobar2000 -ErrorAction SilentlyContinue | Where-Object { $_.Path -and ((Split-Path -Parent $_.Path) -eq $dir) }) }
+  exit 0
+}
+$interfaces = @(Select-Interfaces)
+$web = $interfaces -contains 'Web'
+$classic = $interfaces -contains 'Classic'
+if ($hasWeb -and $hasClassic) { "interface:  $(($interfaces | ForEach-Object { if ($_ -eq 'Web') { 'Web UI' } else { 'classic skin (Panels UI)' } }) -join ' + ')" }
 
 # ESLyric (optional): decided before foobar2000 is closed, downloaded after.
-$compDst = Join-Path $profileDir 'user-components-x64'
 $eslDll = Join-Path (Join-Path $compDst 'foo_uie_eslyric') 'foo_uie_eslyric.dll'
 $getESLyric = $false
 if ((Test-Path $eslDll) -or (Test-Path (Join-Path (Join-Path $dir 'components') 'foo_uie_eslyric.dll'))) {
@@ -228,8 +308,6 @@ if ((Test-Path $eslDll) -or (Test-Path (Join-Path (Join-Path $dir 'components') 
 
 # Lyric settings of the user's own: asked now, replaced when foobar2000 is closed (it writes them on exit).
 $lyricNames = [ordered]@{ foo_openlyrics = 'OpenLyrics'; foo_uie_eslyric = 'ESLyric' }
-$cfgDir = Join-Path $profileDir 'configuration'
-$defaults = Join-Path $here 'defaults'
 $lyricNote = 'Hariiro-lyric-settings.txt'
 $replaceLyrics = @{}
 $asked = @('webview-ui\hariiro', 'foo_ui_panels-skins\Hariiro' | Where-Object { Test-Path (Join-Path $profileDir "$_\$lyricNote") })
@@ -261,6 +339,7 @@ function Get-DllVersion([string]$dll, [version]$like) {
   return $found
 }
 $newComponents = 0
+$panelsNew = $classic -and -not (Test-Path (Join-Path $compDst 'foo_ui_panels\foo_ui_panels.dll'))
 # foobar2000 asks for the interface only when a new module appears; JS Panel has the Web UI since 1.16.
 $jsDll = Join-Path (Join-Path $compDst 'foo_js_panel') 'foo_js_panel.dll'
 $jsBefore = if (Test-Path $jsDll) { Get-DllVersion $jsDll ([version]'1.16.0') } else { $null }
@@ -268,7 +347,7 @@ $knowsWeb = $jsBefore -and $jsBefore -ge [version]'1.16.0'
 $compSrc = Join-Path $here 'components'
 if (Test-Path $compSrc) {
   # Only what the chosen interface uses.
-  foreach ($c in Get-ChildItem $compSrc -Directory | Where-Object { -not $web -or $_.Name -ne 'foo_ui_panels' }) {
+  foreach ($c in Get-ChildItem $compSrc -Directory | Where-Object { $classic -or $_.Name -ne 'foo_ui_panels' }) {
     $target = Join-Path $compDst $c.Name
     $dll = Join-Path $target "$($c.Name).dll"
     $versionFile = Join-Path $c.FullName 'VERSION.txt'
@@ -288,7 +367,9 @@ if (Test-Path $compSrc) {
     $null = New-Item -ItemType Directory -Force $target
     Copy-Item (Join-Path $c.FullName "$($c.Name).dll") $target -Force
     "component $($c.Name): $bundled installed"
-    if ($c.Name -eq 'foo_openlyrics') {
+    if ($c.Name -eq 'foo_openlyrics' -and $OfflineLyrics) {
+      'lyrics:     OpenLyrics does not search online by itself. To turn it on: Preferences > Tools > OpenLyrics > Searching.'
+    } elseif ($c.Name -eq 'foo_openlyrics') {
       'lyrics:     OpenLyrics finds lyrics online when a track starts (sends artist, album and title).'
       '            To turn it off: Preferences > Tools > OpenLyrics > Searching.'
     } else { $newComponents++ } # a user interface module
@@ -297,6 +378,7 @@ if (Test-Path $compSrc) {
 
 # ESLyric: the official release's .fb2k-component, only its 64-bit DLL. HARIIRO_ESLYRIC_RELEASE
 # replaces the release address in the offline tests.
+$eslError = ''
 function Install-ESLyric {
   $api = if ($env:HARIIRO_ESLYRIC_RELEASE) { $env:HARIIRO_ESLYRIC_RELEASE } else { 'https://api.github.com/repos/ESLyric/release/releases/latest' }
   $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('hariiro-eslyric-' + [guid]::NewGuid().ToString('N'))
@@ -328,6 +410,7 @@ function Install-ESLyric {
     } finally { $zip.Dispose() }
     "component foo_uie_eslyric: ESLyric $($rel.tag_name) installed (downloaded from github.com/ESLyric/release)"
   } catch {
+    $script:eslError = $_.Exception.Message
     "ESLyric was not installed: $($_.Exception.Message). Hariiro works without it; ESLyric can be installed later from github.com/ESLyric/release."
   } finally {
     Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
@@ -339,6 +422,7 @@ if ($getESLyric) { Install-ESLyric }
 if (Test-Path $defaults) {
   foreach ($f in Get-ChildItem $defaults -Filter '*.dll.cfg') {
     $name = $f.Name -replace '\.dll\.cfg$', ''
+    if ($OfflineLyrics -and $name -eq 'foo_openlyrics') { continue }
     $to = Join-Path $cfgDir $f.Name
     if ((Test-Path (Join-Path (Join-Path $compDst $name) "$name.dll")) -and -not (Test-Path $to)) {
       $null = New-Item -ItemType Directory -Force $cfgDir
@@ -358,54 +442,81 @@ foreach ($name in @($lyricNames.Keys | Where-Object { $replaceLyrics.ContainsKey
   "settings:   $($lyricNames[$name]): recommended ones (old file kept as $(Split-Path -Leaf $backup))"
 }
 
-# Skin.
-$skin = if ($web) { Join-Path (Join-Path $profileDir 'webview-ui') 'hariiro' } else { Join-Path (Join-Path $profileDir 'foo_ui_panels-skins') 'Hariiro' }
-$fresh = -not (Test-Path (Join-Path $skin $(if ($web) { 'index.html' } else { 'main.txt' })))
-if (Test-Path $skin) {
-  # JS Panel offers every folder in webview-ui as a template, but not one whose name starts with a dot.
-  $backup = New-BackupPath $(if ($web) { Join-Path (Split-Path -Parent $skin) '.hariiro' } else { $skin })
-  Copy-Item $skin $backup -Recurse
-  "existing skin copied to $backup"
+# Skin, for each chosen interface.
+$fresh = @{}
+foreach ($i in $interfaces) {
+  $isWeb = $i -eq 'Web'
+  $source = Join-Path $here $(if ($isWeb) { 'webview-ui\hariiro' } else { 'Hariiro' })
+  $skin = Join-Path $profileDir $(if ($isWeb) { 'webview-ui\hariiro' } else { 'foo_ui_panels-skins\Hariiro' })
+  $fresh[$i] = -not (Test-Path (Join-Path $skin $(if ($isWeb) { 'index.html' } else { 'main.txt' })))
+  if (Test-Path $skin) {
+    # JS Panel offers every folder in webview-ui as a template, but not one whose name starts with a dot.
+    $backup = New-BackupPath $(if ($isWeb) { Join-Path (Split-Path -Parent $skin) '.hariiro' } else { $skin })
+    Copy-Item $skin $backup -Recurse
+    "existing skin copied to $backup"
+  }
+  $null = New-Item -ItemType Directory -Force $skin
+  Copy-Item (Join-Path $source '*') $skin -Recurse -Force
+  if (Test-Path (Join-Path $here $lyricNote)) {
+    Copy-Item (Join-Path $here $lyricNote) $skin -Force
+    "lyrics:     recommended settings: $(Join-Path $skin $lyricNote)"
+  }
+  if (-not $isWeb) {
+    # The skin's scripts cannot read Windows' display language ("Follow system"): noted in its ini, just copied.
+    [System.IO.File]::AppendAllText((Join-Path $skin 'foo_ui_panels.ini'), "`r`n# Windows' display language, noted by the installer.`r`npvar.once.hariiro.language.system = $(Get-DisplayLanguage)`r`n")
+  }
+  "skin:       $skin"
 }
-$null = New-Item -ItemType Directory -Force $skin
-Copy-Item (Join-Path $source '*') $skin -Recurse -Force
-if (Test-Path (Join-Path $here $lyricNote)) {
-  Copy-Item (Join-Path $here $lyricNote) $skin -Force
-  "lyrics:     recommended settings: $(Join-Path $skin $lyricNote)"
-}
-if (-not $web) {
-  # The skin's scripts cannot read Windows' display language ("Follow system"): noted in its ini, just copied.
-  [System.IO.File]::AppendAllText((Join-Path $skin 'foo_ui_panels.ini'), "`r`n# Windows' display language, noted by the installer.`r`npvar.once.hariiro.language.system = $(Get-DisplayLanguage)`r`n")
-}
-"skin:       $skin"
 
 ''
-$openPreferences = $false
-if ($web -and $fresh -and $knowsWeb) {
-  $openPreferences = $true
-  'Last step: foobar2000 now opens Preferences > Display. At "User interface module" choose "Web UI (JS Panel)",'
-  'click OK and let foobar2000 restart. (File > Preferences > Display, if another page is shown.)'
-  'Back to the interface you had before: the same setting.'
-} elseif ($web -and $fresh) {
-  'On the next start of foobar2000, "New user interface module(s) found": choose "Web UI (JS Panel)" and click OK.'
-  'If it is not asked: File > Preferences > Display > User interface module > "Web UI (JS Panel)".'
-  'Back to the interface you had before: the same setting.'
-} elseif ($web) {
-  'Hariiro Web UI updated. If foobar2000 shows another interface: File > Preferences > Display > User interface module > "Web UI (JS Panel)".'
-} elseif ($fresh) {
-  'On the first start of foobar2000:'
-  '  1. "New user interface module(s) found": choose "Panels UI (reborn)" and click OK.'
-  '  2. Panels UI opens its own layout wizard: click its Close button.'
-  '  3. Menu View > Panels UI > Skins: choose "Hariiro".'
-} elseif ($newComponents) {
-  'Hariiro updated. On the next start of foobar2000 (new components):'
-  '  "New user interface module(s) found": keep "Panels UI (reborn)" selected and click OK.'
-} else {
-  'Hariiro updated. If foobar2000 does not show it, choose it in View > Panels UI > Skins.'
+# "Web UI (JS Panel)" is in foobar2000's list also when only the classic skin was chosen, and without a page it has
+# no way back: no menu, no Preferences. This small page has a button for them. Its name sorts last, so any real page wins.
+$pages = Join-Path $profileDir 'webview-ui'
+if ($classic -and -not $web -and (Test-Path (Join-Path $here 'switch-page')) -and
+    -not (Get-ChildItem $pages -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '^\.|^zz-hariiro-switch$' -and (Test-Path (Join-Path $_.FullName 'index.html')) })) {
+  $null = New-Item -ItemType Directory -Force (Join-Path $pages 'zz-hariiro-switch')
+  Copy-Item (Join-Path $here 'switch-page\*') (Join-Path $pages 'zz-hariiro-switch') -Force
+  "help page:  $(Join-Path $pages 'zz-hariiro-switch')"
+  '            Shown only if you choose "Web UI (JS Panel)" without having installed the Web UI: a button to switch back.'
 }
-if (-not $web -and (Test-Path (Join-Path $profileDir 'webview-ui\hariiro\index.html'))) {
+
+# What is left to do in foobar2000. It asks for the interface itself when a new module appeared.
+$next = @()
+if ($web) { $next += if (-not $fresh.Web) { 'webUpdated' } elseif ($knowsWeb -and -not $panelsNew) { 'webPreferences' } else { 'webQuestion' } }
+if ($classic) { $next += if ($fresh.Classic) { if ($next -contains 'webQuestion' -or $next -contains 'webPreferences') { 'classicLater' } else { 'classicQuestion' } } elseif ($newComponents -and -not $web) { 'classicComponents' } else { 'classicUpdated' } }
+$openPreferences = $next -contains 'webPreferences'
+switch ($next) {
+  'webPreferences' {
+    'Last step: foobar2000 now opens Preferences > Display. At "User interface module" choose "Web UI (JS Panel)",'
+    'click OK and let foobar2000 restart. (File > Preferences > Display, if another page is shown.)'
+    'Back to the interface you had before: the same setting.'
+  }
+  'webQuestion' {
+    'On the next start of foobar2000, "New user interface module(s) found": choose "Web UI (JS Panel)" and click OK.'
+    'If it is not asked: File > Preferences > Display > User interface module > "Web UI (JS Panel)".'
+    'Back to the interface you had before: the same setting.'
+  }
+  'webUpdated' { 'Hariiro Web UI updated. If foobar2000 shows another interface: File > Preferences > Display > User interface module > "Web UI (JS Panel)".' }
+  'classicQuestion' {
+    'On the first start of foobar2000:'
+    '  1. "New user interface module(s) found": choose "Panels UI (reborn)" and click OK.'
+    '  2. Panels UI opens its own layout wizard: click its Close button.'
+    '  3. Menu View > Panels UI > Skins: choose "Hariiro".'
+  }
+  'classicLater' {
+    'To use the classic skin instead: File > Preferences > Display > User interface module > "Panels UI (reborn)",'
+    'close its layout wizard, then View > Panels UI > Skins > "Hariiro".'
+  }
+  'classicComponents' {
+    'Hariiro updated. On the next start of foobar2000 (new components):'
+    '  "New user interface module(s) found": keep "Panels UI (reborn)" selected and click OK.'
+  }
+  'classicUpdated' { 'Hariiro updated. If foobar2000 does not show it, choose it in View > Panels UI > Skins.' }
+}
+if (-not $web -and $installed.web) {
   'From the Web UI to this skin: File > Preferences > Display > User interface module > "Panels UI (reborn)".'
 }
+Write-Result @{ next = @($next); foobar = $dir; eslyricError = $eslError }
 if (-not $NoStart) {
   if ($openPreferences) { Start-Process $exe -ArgumentList '/command:Preferences' } else { Start-Process $exe }
   'foobar2000 started.'

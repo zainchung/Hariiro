@@ -102,6 +102,11 @@ function on_paint(gr){
   const big=small?52:65,size=small?32:39;
   if(hover)icon(gr,key,x,y,i===3?big+4:size+6,68);
   icon(gr,key,x,y,i===3?big:size,255);
+  // Round 52: a small "stop" square on the order button while foobar2000 stops after the current track.
+  if(i===0&&fb.StopAfterCurrent){
+   const C=HariiroTheme.COLORS,bx=Math.round(x+size/2)-10,by=Math.round(y+size/2)-10;
+   gr.FillRoundRect(bx-2,by-2,13,13,3,3,C.switchActiveBg);gr.FillSolidRect(bx,by,9,9,C.switchActiveFrame);
+  }
  }
 }
 function on_mouse_move(x){const i=nearest(x);if(i!==hot){hot=i;window.Repaint();}}
@@ -110,8 +115,11 @@ function on_mouse_lbtn_up(x,y){const i=nearest(x);if(i>=0)activate(i,x,y);}
 function showPlaybackOrder(x,y){
  const menu=window.CreatePopupMenu(),active=Number(plman.PlaybackOrder)||0;
  ORDER_LABELS.forEach((key,k)=>menu.AppendMenuItem(0,101+k,(k===active?'✓ ':'   ')+HariiroI18n.t(key)));
+ menu.AppendMenuSeparator();
+ menu.AppendMenuItem(0,107,(fb.StopAfterCurrent?'✓ ':'   ')+HariiroI18n.t('stopAfterCurrent'));
  const selected=menu.TrackPopupMenu(x,y);
  if(selected>=101&&selected<107)plman.PlaybackOrder=selected-101;
+ else if(selected===107)fb.StopAfterCurrent=!fb.StopAfterCurrent;
  window.Repaint();return true;
 }
 function on_mouse_rbtn_up(x,y){
@@ -124,5 +132,6 @@ function on_playback_pause(){window.Repaint();}
 function on_playback_starting(){window.Repaint();}
 function on_playback_stop(){window.Repaint();}
 function on_playback_order_changed(){window.Repaint();}
+function on_playlist_stop_after_current_changed(){window.Repaint();}
 
 function on_panelsui_variable_changed(name){if(HariiroTheme.isLookVariable(name)||name===HariiroShared.PVAR.language)window.Repaint();}

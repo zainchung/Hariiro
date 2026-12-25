@@ -48,7 +48,7 @@ const TIMEOUT_MS=10000;
 let over=false,busy=false,mark='',markTimer=0;
 const tf={title:fb.TitleFormat('$if2(%title%,%filename%)'),artist:fb.TitleFormat('$if2(%artist%,%album artist%)'),
  album:fb.TitleFormat('[%album%]'),length:fb.TitleFormat('[%length_seconds_fp%]')};
-function field(h,k){try{return String(tf[k].EvalWithMetadb(h)||'').replace(/[\r\n\t]+/g,' ').trim();}catch(e){return '';}}
+function field(h,k){return HariiroShared.trackField(tf,h,k);}
 function trackOf(h){return {title:field(h,'title'),artist:field(h,'artist'),album:field(h,'album'),
  ms:Math.round((parseFloat(field(h,'length'))||0)*1000)};}
 function stored(){try{return String(panelsui.GetVariable(HariiroShared.PVAR.shareLinkSource,'')||'');}catch(e){return '';}}

@@ -47,7 +47,9 @@ USER_README_TRANSLATIONS = (("Hariiro-README.zh-CN.txt", "docs/USER_README.zh-CN
 SKIN_DIR = "Hariiro"
 LYRIC_SETTINGS = ("Hariiro-lyric-settings.txt", "docs/LYRIC_SETTINGS.txt")
 LYRIC_DEFAULTS = "tools/installer/defaults"
-INSTALLER = ("tools/installer/Install-Hariiro.cmd", "tools/installer/Install-Hariiro.ps1")
+INSTALLER = ("tools/installer/Install-Hariiro.cmd", "tools/installer/Install-Hariiro.ps1", "tools/installer/Install-Hariiro-Window.ps1")
+# Shown when "Web UI (JS Panel)" is chosen without a page: the way back (webui/js/rescue.js).
+SWITCH_PAGE = {"switch-page/index.html": "tools/installer/switch-page/index.html", "switch-page/rescue.js": "webui/js/rescue.js"}
 PREVIEW_DIR = "docs/preview"
 COMPONENTS = "third_party/components.json"
 NOTICES = ("THIRD-PARTY-NOTICES.txt", "third_party/THIRD-PARTY-NOTICES.txt")
@@ -130,8 +132,9 @@ def extras(components: Path | None) -> list[tuple[str, bytes]]:
         if not path.is_file():
             problems.append(f"missing {rel}")
             continue
-        data = windows_text(path) if rel.endswith(".ps1") else path.read_bytes()
+        data = windows_text(path) if rel.endswith(".ps1") else path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
         out.append((path.name, data))
+    out += [(name, (ROOT / rel).read_bytes()) for name, rel in SWITCH_PAGE.items()]
     out.append((LYRIC_SETTINGS[0], windows_text(ROOT / LYRIC_SETTINGS[1])))
     out += [(f"defaults/{p.name}", p.read_bytes()) for p in sorted((ROOT / LYRIC_DEFAULTS).glob("*.dll.cfg"))]
     previews = sorted((ROOT / PREVIEW_DIR).glob("*.png")) if (ROOT / PREVIEW_DIR).is_dir() else []

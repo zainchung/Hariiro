@@ -63,8 +63,8 @@ $panel(GlassSearch,JS Panel,$eval(%_width% - 567),6,304,31)
 $panel(TopChrome,JS Panel,$eval(%_width% - 244),6,228,31)
 
 // Airier three-column panels, with 15px+ gaps and continuous backdrop.
-$drawrect(16,58,211,$eval(%_height% - 187),brushcolor-$if2($getpvar(hariiro.tc.18-26-49),18-26-49) pencolor-$if2($getpvar(hariiro.tc.236-184-177),236-184-177) alpha-53)
-$drawrect(241,58,$eval(%_width% * 72 / 100 - 265),$eval(%_height% - 187),brushcolor-$if2($getpvar(hariiro.tc.18-26-49),18-26-49) pencolor-$if2($getpvar(hariiro.tc.236-184-177),236-184-177) alpha-53)
+$drawrect(16,58,211,$eval(%_height% - 195),brushcolor-$if2($getpvar(hariiro.tc.18-26-49),18-26-49) pencolor-$if2($getpvar(hariiro.tc.236-184-177),236-184-177) alpha-53)
+$drawrect(241,58,$eval(%_width% * 72 / 100 - 265),$eval(%_height% - 195),brushcolor-$if2($getpvar(hariiro.tc.18-26-49),18-26-49) pencolor-$if2($getpvar(hariiro.tc.236-184-177),236-184-177) alpha-53)
 // Intentionally no full-height right-column frame: the now-playing card and
 // the lyrics/queue card retain their own outlines and their original spacing.
 $font(Yu Gothic UI,11,bold)
@@ -77,8 +77,8 @@ $drawstring($if($strcmp($getpvar(hariiro.language.shown),zh-CN),专辑 / 曲目,
 // Round 28: NATIVE was removed; the middle list is always the Glass list.
 
 // Main: artist/library navigator and the Glass list.
-$panel(Playlists,JS Panel,23,89,196,$eval(%_height% - 224))
-$panel(GlassPlaylist,JS Panel,248,89,$eval(%_width% * 72 / 100 - 277),$eval(%_height% - 224))
+$panel(Playlists,JS Panel,23,89,196,$eval(%_height% - 232))
+$panel(GlassPlaylist,JS Panel,248,89,$eval(%_width% * 72 / 100 - 277),$eval(%_height% - 232))
 
 // Right artwork and metadata retain their coordinates, without a redundant header or VIS switch.
 // Artwork caps at 180px to preserve the fixed spectrum-row boundary.
@@ -105,12 +105,12 @@ $panel(Spectrum,Spectrum,$eval(%_width% * 72 / 100 + 4),$ifgreater(%_width%,1500
 // second border or backing; Queue keeps its stronger coloured treatment.
 // Round 26: in lyrics mode the card gets the now-playing card's navy tint; without it a
 // light wallpaper showed through almost white (HariiroLyrics is a transparent child window).
-$if($strcmp($getpvar(hariiro.queue.open),1),,$drawrect($eval(%_width% * 72 / 100 - 10),337,$eval(%_width% * 28 / 100 - 6),$eval(%_height% - 466),brushcolor-$if2($getpvar(hariiro.tc.10-20-42),10-20-42) pencolor-null alpha-54))
-$if($strcmp($getpvar(hariiro.queue.open),1),$drawrect($eval(%_width% * 72 / 100 - 10),337,$eval(%_width% * 28 / 100 - 6),$eval(%_height% - 466),brushcolor-$if2($getpvar(hariiro.tc.58-20-59),58-20-59) pencolor-$if2($getpvar(hariiro.tc.255-160-211),255-160-211) alpha-126),$drawrect($eval(%_width% * 72 / 100 - 10),337,$eval(%_width% * 28 / 100 - 6),$eval(%_height% - 466),brushcolor-null pencolor-$if2($getpvar(hariiro.tc.236-184-177),236-184-177) alpha-94))
+$if($strcmp($getpvar(hariiro.queue.open),1),,$drawrect($eval(%_width% * 72 / 100 - 10),337,$eval(%_width% * 28 / 100 - 6),$eval(%_height% - 474),brushcolor-$if2($getpvar(hariiro.tc.10-20-42),10-20-42) pencolor-null alpha-54))
+$if($strcmp($getpvar(hariiro.queue.open),1),$drawrect($eval(%_width% * 72 / 100 - 10),337,$eval(%_width% * 28 / 100 - 6),$eval(%_height% - 474),brushcolor-$if2($getpvar(hariiro.tc.58-20-59),58-20-59) pencolor-$if2($getpvar(hariiro.tc.255-160-211),255-160-211) alpha-126),$drawrect($eval(%_width% * 72 / 100 - 10),337,$eval(%_width% * 28 / 100 - 6),$eval(%_height% - 474),brushcolor-null pencolor-$if2($getpvar(hariiro.tc.236-184-177),236-184-177) alpha-94))
 $if($strcmp($getpvar(hariiro.queue.open),1),$drawrect($eval(%_width% * 72 / 100 - 10),334,$eval(%_width% * 28 / 100 - 6),4,brushcolor-$if2($getpvar(hariiro.tc.252-146-204),252-146-204) pencolor-null alpha-238),)
 $font(Yu Gothic UI,11,bold,$if2($getpvar(hariiro.tc.253-216-227),253-216-227))
 $if($strcmp($getpvar(hariiro.queue.open),1),$drawstring($if($strcmp($getpvar(hariiro.language.shown),zh-CN),♫ 队列 · 即将播放,$if($strcmp($getpvar(hariiro.language.shown),zh-TW),♫ 佇列 · 即將播放,$if($strcmp($getpvar(hariiro.language.shown),en),♫ QUEUE · NEXT UP,$if($strcmp($getpvar(hariiro.language.shown),es),♫ COLA · SIGUIENTES,$if($strcmp($getpvar(hariiro.language.shown),pt),♫ FILA · A SEGUIR,$if($strcmp($getpvar(hariiro.language.shown),fr),♫ FILE · À SUIVRE,$if($strcmp($getpvar(hariiro.language.shown),de),♫ WARTESCHLANGE,$if($strcmp($getpvar(hariiro.language.shown),ru),♫ ОЧЕРЕДЬ · ДАЛЕЕ,♫ QUEUE · 次に再生)))))))),$eval(%_width% * 72 / 100 - 1),344,162,22,$if2($getpvar(hariiro.tc.253-216-227),253-216-227)),)
-$if($strcmp($getpvar(hariiro.queue.open),1),$panel(HariiroQueue,JS Panel,$eval(%_width% * 72 / 100 - 4),369,$eval(%_width% * 28 / 100 - 20),$eval(%_height% - 498)),$panel(HariiroLyrics,JS Panel,$eval(%_width% * 72 / 100 - 10),337,$eval(%_width% * 28 / 100 - 6),$eval(%_height% - 466)))
+$if($strcmp($getpvar(hariiro.queue.open),1),$panel(HariiroQueue,JS Panel,$eval(%_width% * 72 / 100 - 4),369,$eval(%_width% * 28 / 100 - 20),$eval(%_height% - 506)),$panel(HariiroLyrics,JS Panel,$eval(%_width% * 72 / 100 - 10),337,$eval(%_width% * 28 / 100 - 6),$eval(%_height% - 474)))
 // Footer DESK and QUEUE share an 84px pill footprint and remain visible together.
 // Draw these controls AFTER footer backing to prevent the Desk ON tint washing out.
 
@@ -118,51 +118,51 @@ $if($strcmp($getpvar(hariiro.queue.open),1),$panel(HariiroQueue,JS Panel,$eval(%
 // Round 22: the corners belong to the accent colour: images/controls/<colour folder>/ ("rose" = pink before Round 22).
 $imageabs(16,58,28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tl.png)
 $imageabs($eval(227 - 28),58,28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tr.png)
-$imageabs(16,$eval(%_height% - 129 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
-$imageabs($eval(227 - 28),$eval(%_height% - 129 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
+$imageabs(16,$eval(%_height% - 137 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
+$imageabs($eval(227 - 28),$eval(%_height% - 137 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
 $imageabs(241,58,28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tl.png)
 $imageabs($eval(%_width% * 72 / 100 - 24 - 28),58,28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tr.png)
-$imageabs(241,$eval(%_height% - 129 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
-$imageabs($eval(%_width% * 72 / 100 - 24 - 28),$eval(%_height% - 129 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
+$imageabs(241,$eval(%_height% - 137 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
+$imageabs($eval(%_width% * 72 / 100 - 24 - 28),$eval(%_height% - 137 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
 $imageabs($eval(%_width% * 72 / 100 - 10),58,28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tl.png)
 $imageabs($eval(%_width% - 16 - 28),58,28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tr.png)
 $imageabs($eval(%_width% * 72 / 100 - 10),$eval(323 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
 $imageabs($eval(%_width% - 16 - 28),$eval(323 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
 $imageabs($eval(%_width% * 72 / 100 - 10),337,28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tl.png)
 $imageabs($eval(%_width% - 16 - 28),337,28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tr.png)
-$imageabs($eval(%_width% * 72 / 100 - 10),$eval(%_height% - 129 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
-$imageabs($eval(%_width% - 16 - 28),$eval(%_height% - 129 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
+$imageabs($eval(%_width% * 72 / 100 - 10),$eval(%_height% - 137 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
+$imageabs($eval(%_width% - 16 - 28),$eval(%_height% - 137 - 28),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
 
 // Reference-style footer: controls ABOVE a full-width butterfly seek bar.
-$drawrect(16,$eval(%_height% - 113),$eval(%_width% - 32),105,brushcolor-$if2($getpvar(hariiro.tc.20-25-50),20-25-50) pencolor-$if2($getpvar(hariiro.tc.234-172-197),234-172-197) alpha-76)
-$drawrect(17,$eval(%_height% - 112),$eval(%_width% - 34),1,brushcolor-$if2($getpvar(hariiro.tc.249-183-211),249-183-211) pencolor-null alpha-152)
-$imageabs(16,$eval(%_height% - 113),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tl.png)
-$imageabs($eval(%_width% - 44),$eval(%_height% - 113),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tr.png)
-$imageabs(16,$eval(%_height% - 36),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
-$imageabs($eval(%_width% - 44),$eval(%_height% - 36),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
-$if($strcmp($getpvar(hariiro.cover.disc),1),$panel(FooterDiscCover,JS Panel,34,$eval(%_height% - 99),67,67),$panel(FooterCover,Album Art,34,$eval(%_height% - 99),67,67))
-$drawrect(34,$eval(%_height% - 99),67,67,brushcolor-null pencolor-$if2($getpvar(hariiro.tc.226-173-197),226-173-197))
+$drawrect(16,$eval(%_height% - 121),$eval(%_width% - 32),105,brushcolor-$if2($getpvar(hariiro.tc.20-25-50),20-25-50) pencolor-$if2($getpvar(hariiro.tc.234-172-197),234-172-197) alpha-76)
+$drawrect(17,$eval(%_height% - 120),$eval(%_width% - 34),1,brushcolor-$if2($getpvar(hariiro.tc.249-183-211),249-183-211) pencolor-null alpha-152)
+$imageabs(16,$eval(%_height% - 121),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tl.png)
+$imageabs($eval(%_width% - 44),$eval(%_height% - 121),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_tr.png)
+$imageabs(16,$eval(%_height% - 44),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_bl.png)
+$imageabs($eval(%_width% - 44),$eval(%_height% - 44),28,28,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)corner_br.png)
+$if($strcmp($getpvar(hariiro.cover.disc),1),$panel(FooterDiscCover,JS Panel,34,$eval(%_height% - 107),67,67),$panel(FooterCover,Album Art,34,$eval(%_height% - 107),67,67))
+$drawrect(34,$eval(%_height% - 107),67,67,brushcolor-null pencolor-$if2($getpvar(hariiro.tc.226-173-197),226-173-197))
 $font(Yu Gothic UI,11,bold)
-$drawstring($if(%isplaying%,%title%,Hariiro),112,$eval(%_height% - 96),$eval(%_width% * 16 / 100 - 25),23,$if2($getpvar(hariiro.tc.253-228-240),253-228-240))
+$drawstring($if(%isplaying%,%title%,Hariiro),112,$eval(%_height% - 104),$eval(%_width% * 16 / 100 - 25),23,$if2($getpvar(hariiro.tc.253-228-240),253-228-240))
 $font(Yu Gothic UI,10)
-$drawstring($if(%isplaying%,%artist%,$if($strcmp($getpvar(hariiro.language.shown),zh-CN),已停止,$if($strcmp($getpvar(hariiro.language.shown),zh-TW),已停止,$if($strcmp($getpvar(hariiro.language.shown),en),Stopped,$if($strcmp($getpvar(hariiro.language.shown),es),Detenido,$if($strcmp($getpvar(hariiro.language.shown),pt),Parado,$if($strcmp($getpvar(hariiro.language.shown),fr),Arrêté,$if($strcmp($getpvar(hariiro.language.shown),de),Gestoppt,$if($strcmp($getpvar(hariiro.language.shown),ru),Остановлено,停止中))))))))),112,$eval(%_height% - 69),$eval(%_width% * 16 / 100 - 25),19,$if2($getpvar(hariiro.tc.229-214-231),229-214-231))
+$drawstring($if(%isplaying%,%artist%,$if($strcmp($getpvar(hariiro.language.shown),zh-CN),已停止,$if($strcmp($getpvar(hariiro.language.shown),zh-TW),已停止,$if($strcmp($getpvar(hariiro.language.shown),en),Stopped,$if($strcmp($getpvar(hariiro.language.shown),es),Detenido,$if($strcmp($getpvar(hariiro.language.shown),pt),Parado,$if($strcmp($getpvar(hariiro.language.shown),fr),Arrêté,$if($strcmp($getpvar(hariiro.language.shown),de),Gestoppt,$if($strcmp($getpvar(hariiro.language.shown),ru),Остановлено,停止中))))))))),112,$eval(%_height% - 77),$eval(%_width% * 16 / 100 - 25),19,$if2($getpvar(hariiro.tc.229-214-231),229-214-231))
 $font(Segoe UI,9)
-$drawstring($if(%isplaying%,%codec%[ · %bitrate% kbps],),112,$eval(%_height% - 48),$eval(%_width% * 16 / 100 - 25),18,$if2($getpvar(hariiro.tc.198-198-220),198-198-220))
+$drawstring($if(%isplaying%,%codec%[ · %bitrate% kbps],),112,$eval(%_height% - 56),$eval(%_width% * 16 / 100 - 25),18,$if2($getpvar(hariiro.tc.198-198-220),198-198-220))
 
 // Newly designed transport vectors: independent clean-line icons; no legacy raster/filled skip controls.
-$panel(FooterTransport,JS Panel,$eval(%_width% * 52 / 100 - 214),$eval(%_height% - 103),428,67)
+$panel(FooterTransport,JS Panel,$eval(%_width% * 52 / 100 - 214),$eval(%_height% - 111),428,67)
 // Right footer lower row: speaker and volume rail, no percent; QUEUE retains its x/y.
-$imageabs($eval(%_width% - 238),$eval(%_height% - 44),22,22,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)speaker.png)
-$panel(FooterVolume,JS Panel,$eval(%_width% - 209),$eval(%_height% - 43),168,22)
-$panel(DesktopLyrics,JS Panel,$eval(%_width% - 209),$eval(%_height% - 94),84,24)
-$panel(FooterQueueToggle,JS Panel,$eval(%_width% - 117),$eval(%_height% - 94),84,24)
+$imageabs($eval(%_width% - 238),$eval(%_height% - 52),22,22,images/controls/$if($strcmp($getpvar(hariiro.theme.hue),rose),pink,$if2($getpvar(hariiro.theme.hue),pink))/$getpvar(hariiro.controls.light)speaker.png)
+$panel(FooterVolume,JS Panel,$eval(%_width% - 209),$eval(%_height% - 51),168,22)
+$panel(DesktopLyrics,JS Panel,$eval(%_width% - 209),$eval(%_height% - 102),84,24)
+$panel(FooterQueueToggle,JS Panel,$eval(%_width% - 117),$eval(%_height% - 102),84,24)
 
 // Full-width seek line sits along the lower rim; its glowing butterfly thumb
 // is painted inside FooterSeek JS Panel and does one actual seek on mouse-up.
 $font(Segoe UI,12,bold,$if2($getpvar(hariiro.tc.255-232-246),255-232-246))
-$drawstring($if(%isplaying%,%playback_time%,0:00),$eval(%_width% * 23 / 100 - 48),$eval(%_height% - 39),60,27,$if2($getpvar(hariiro.tc.255-232-246),255-232-246))
-$panel(FooterSeek,JS Panel,$eval(%_width% * 23 / 100),$eval(%_height% - 38),$eval(%_width% * 77 / 100 - 350),27)
-$drawstring($if(%isplaying%,%length%,0:00),$eval(%_width% - 336),$eval(%_height% - 39),72,27,$if2($getpvar(hariiro.tc.255-232-246),255-232-246))
+$drawstring($if(%isplaying%,%playback_time%,0:00),$eval(%_width% * 23 / 100 - 48),$eval(%_height% - 47),60,27,$if2($getpvar(hariiro.tc.255-232-246),255-232-246))
+$panel(FooterSeek,JS Panel,$eval(%_width% * 23 / 100),$eval(%_height% - 46),$eval(%_width% * 77 / 100 - 350),27)
+$drawstring($if(%isplaying%,%length%,0:00),$eval(%_width% - 336),$eval(%_height% - 47),72,27,$if2($getpvar(hariiro.tc.255-232-246),255-232-246))
 ,
 // ==== MINI PLAYER (Round 28) ====================================================
 // Window at most 220 layout px high: Panels UI mini mode (title-bar button; the ini's mini.size).

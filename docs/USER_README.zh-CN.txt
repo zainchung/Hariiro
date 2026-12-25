@@ -1,31 +1,40 @@
-Hariiro — version 1.0.5 (2026-12-20) — 简体中文说明
+Hariiro — version 1.0.6 (2026-12-25) — 简体中文说明
 
-foobar2000 的透明“玻璃”风格皮肤。
+foobar2000 的透明“玻璃”风格皮肤。本文件说明经典皮肤；
+同一个压缩包里的 Web UI 见 Hariiro-WebUI-README.zh-CN.txt。
 
 许可：MIT 许可证（见本包中的 LICENSE）。Copyright (c) 2026 zainchung。
 适用于脚本、布局以及包内全部图片（含壁纸）。
 
 运行要求
-- foobar2000 v2，64 位（已在 2.26.3 测试），普通安装版或便携版均可：
+- foobar2000 v2，64 位（已在 2.26.3 和 2.26.5 测试），普通安装版或便携版均可：
   https://www.foobar2000.org/（不随包提供：其许可只允许分发未经修改的安装程序）
-- Panels UI (reborn) 1.31.0、JS Panel (foo_js_panel) 1.17.3 和 OpenLyrics 1.14：已放在
+- Panels UI (reborn) 1.36.2、JS Panel (foo_js_panel) 1.21.0 和 OpenLyrics 1.14：已放在
   components\ 中（MIT 许可，见 THIRD-PARTY-NOTICES.txt），安装程序会自动安装
 - 可选：ESLyric (x64)，用于桌面歌词，也可搜索歌词。它不在压缩包里（作者没有给出允许
   再分发的许可），安装程序会询问是否从其官方发布页 github.com/ESLyric/release 下载
 
 压缩包内容
-- Hariiro\                 皮肤文件夹
+- Hariiro\                 经典皮肤（本文件说明的版本）
+- webview-ui\              Web UI，见 Hariiro-WebUI-README.zh-CN.txt
 - Install-Hariiro.cmd      安装程序（实际工作由 Install-Hariiro.ps1 完成）
 - components\              Panels UI (reborn)、JS Panel 和 OpenLyrics 及其许可证
 - defaults\                歌词设置，只在 OpenLyrics 或 ESLyric 还没有设置时使用
 - Hariiro-lyric-settings.txt  同样的设置，供手动设置时参考
 - preview\                 效果图
+- switch-page\             备用网页，见下
+
+备用网页（只装经典皮肤时）
+- foobar2000 的界面列表里会同时出现 “Web UI (JS Panel)”。没有装 Web UI 却误选了它，窗口里不会有
+  菜单，很难切换回来。所以安装程序会在 <profile>\webview-ui\zz-hariiro-switch 放一个很小的网页，
+  上面有打开 foobar2000 设置的按钮，可以换回原来的界面。平时不会显示，也不联网。
+- 不需要的话，可以直接删除这个文件夹。已经有其他网页界面时不会安装它。
 
 安装
 1. 安装 foobar2000 并启动一次。（如果你已经在使用 foobar2000，请先备份
    profile 文件夹，尤其是其中的 playlists-v2.0。）
-2. 把整个压缩包解压到任意文件夹，双击 Install-Hariiro.cmd。
-   它会：找到 foobar2000；关闭前先征求同意；若 foobar2000 还没有
+2. 把整个压缩包解压到任意文件夹，双击 Install-Hariiro.cmd，
+   勾选“经典皮肤”（也可以同时勾选 Web UI），点“安装”。它会：找到 foobar2000（没有时可以从官网下载）；正在运行时先把它关闭；若 foobar2000 还没有
    Panels UI (reborn)、JS Panel 和 OpenLyrics 则自动添加，Panels UI 和 JS Panel 版本较旧时
    自动更新（旧 DLL 保留为备份）；
    没有 ESLyric 时询问是否下载；把 Hariiro\
@@ -38,7 +47,7 @@ foobar2000 的透明“玻璃”风格皮肤。
 3. 添加组件后首次启动，需要点两下：
    a. 出现 “New user interface module(s) found” 时，选择 “Panels UI (reborn)”，点 OK。
    b. Panels UI 会先打开它自己的布局向导，点它的“关闭”按钮，然后使用菜单
-      View > Panels UI > Skins（最后一项）> Hariiro。foobar2000 会记住这个选择。
+      View > Panels UI > Skins（靠近末尾）> Hariiro。foobar2000 会记住这个选择。
 
 手动安装（不使用安装程序）：安装三个组件（把 components\<名称>\<名称>.dll 复制到
 <profile>\user-components-x64\<名称>\，或使用官方的 .fb2k-component 文件），
@@ -55,9 +64,10 @@ foobar2000 的透明“玻璃”风格皮肤。
   Preferences > Tools > OpenLyrics > Searching，取消勾选 “Automatically search remote
   sources...”。
 - 如果装了 ESLyric，它只读取已保存的歌词并显示桌面歌词，它自己的在线来源默认关闭。
-- 如果 OpenLyrics 或 ESLyric 已有你自己的设置，安装程序会先问一次再替换（整份替换，包括
-  字体和颜色；旧文件会备份）。只想改需要的几项，就选择不替换，再照
-  Hariiro-lyric-settings.txt 设置（安装后的皮肤文件夹里也有）。
+- 想从一开始就不联网：安装时取消勾选“自动上网查找歌词”。
+- 如果 OpenLyrics 或 ESLyric 已有你自己的设置，会保持不变；勾选“改用推荐的歌词设置”才会
+  整份替换（包括字体和颜色；旧文件会备份）。只想改需要的几项，请看
+  Hariiro-lyric-settings.txt（安装后的皮肤文件夹里也有）。
 
 切换语言
 - 点击菜单按钮 ☰（右上角，窗口按钮旁边）> 皮肤语言，选择 English、Español、
@@ -73,7 +83,7 @@ foobar2000 的透明“玻璃”风格皮肤。
 - 艺术家 / 播放列表：把左侧栏切换为媒体库中的艺术家或你的播放列表。
   正在播放：跳到正在播放的曲目。
 - 搜索框：输入后按 Enter 搜索媒体库，结果放在左侧栏的 “Search Result”。
-  框内支持 Ctrl+A / Ctrl+C / Ctrl+V；右键可选 立即搜索、从剪贴板粘贴、清空搜索。
+  框内支持 Ctrl+A / Ctrl+C / Ctrl+V；右键可选 立即搜索、从剪贴板粘贴、清空搜索、将搜索保存为自动播放列表。
 - ☰：Hariiro 设置：显示或隐藏 Windows 标题栏和 foobar2000 菜单栏、foobar2000
   首选项、foobar2000 主菜单（File、Edit、View、Playback、Library、Help 逐级展开，
   和菜单栏一样）、皮肤语言、主题色调、壁纸、界面配色，最后两项会在浏览器中
@@ -131,8 +141,12 @@ foobar2000 的透明“玻璃”风格皮肤。
 - 进度条和音量条：点击或拖动；鼠标滚轮每次调整 5 秒 / 2.5 dB。
 撤销与快捷键
 - 删除播放列表、曲目或队列项后，会显示 8 秒的撤销提示。
-- Ctrl+Z 撤销最近一次删除（继续按可撤销更早的操作，每个面板最多 20 步）。焦点需在
-  左侧栏、中间列表或队列中，搜索框内不生效。
+- Ctrl+Z 撤销、Ctrl+Y 重做，按操作发生的先后顺序进行，跨播放列表和队列都有效（删除、
+  添加、排序曲目，删除播放列表）。焦点需在侧栏、中间列表或队列，在搜索框中无效。
+- 中间列表：Ctrl+C / Ctrl+X / Ctrl+V 复制、剪切、粘贴曲目。
+- foobar2000 自己的快捷键有效，包括默认的和你设置的（首选项 > Keyboard Shortcuts）；
+  与皮肤的按键冲突时，以你设置的为准。
+- 让列表跟随播放：☰ > foobar2000 主菜单 > Playback > Cursor follows playback。
 - Delete：删除选中的播放列表（左侧栏）或选中的曲目（中间列表）。
 
 功能
